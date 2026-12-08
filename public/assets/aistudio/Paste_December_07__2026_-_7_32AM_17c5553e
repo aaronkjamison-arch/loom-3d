@@ -1,0 +1,315 @@
+# North Barn Studio Hub — 96 GB Colab, ComfyUI & Full-Stack Architecture Blueprint
+
+> [!IMPORTANT]
+> **Target State Described:** This document lays out the exact end-to-end architecture, tool stack, ComfyUI integration, Google Drive bridge, and operating setup of **North Barn Studio Hub** (`http://127.0.0.1:4900`, repo [NorthBarn-Studio](file:///C:/Users/aaron/Documents/NorthBarn-Studio)) **assuming all active Relay bricks (`studio#38`–`#42`, `studio#32`) and the Live 96 GB 5-Lane Stress Gauntlet pass**.
+> An honest **Current Build & Test Truth Table** at the end separates what is already `built` / `checked` / `tested` on disk as of **2026-12-07 07:30 AM** from what is currently finishing in-flight or queued next (`studio#34`).
+
+---
+
+## 1. Core Design Law & High-Level Architecture
+
+### Standing Hardware Law (`0` Local Heavy Compute)
+Everything heavy across North Barn Studios runs on **one 1-click 96 GB Google Colab GPU worker** (`RTX PRO 6000 Blackwell`, `>= 80,000 MiB` verified VRAM) — **never** on Aaron's local PC / RTX 5090.
+- **Local PC (`127.0.0.1:4900`):** Runs the fast browser Studio UI (`/hub`, `/`, `/studios/game`, `/studios/app`, planned `/studios/music`), SQLite WAL project memory, 0-VRAM CPU live voice dictation (`Sherpa-ONNX` + `Parakeet`), Antigravity AI CLI routing (`@hydrogen-story`, `@neon-artist`, `Carbon`, `Nano Banana 2.1`), and the Google Drive queue bridge. Local idle GPU VRAM stays at **`0 MB`**.
+- **96 GB Colab Worker (`NorthBarn_Ultra_96GB_Worker.ipynb`):** Runs **both** heavy creative production (**Gear A**: ComfyUI 3D/Video/4K, headless Linux Blender 5.2, 60fps GLSL/GeoNodes FX, 6-Stem audio, Auto-Rig/ARKit52/KTX2, Video-to-3D decompilation, Unlimited-SVG) **and** self-improving 72B VLM / OpenEvolve / Chaos QA audits (**Gear B**), coordinated cleanly by `VramPhaseGovernor`.
+
+```mermaid
+flowchart TD
+  HUB["Local Studio Hub (127.0.0.1:4900) - Pure Studio Flow UI, SQLite WAL, CPU Live STT, Tool-Mix Planner"]
+  AI["Cloud Creative Crew via Antigravity CLI - Hydrogen Story, Neon Artist v2, Carbon Critic, Nano Banana 2.1"]
+  BRIDGE["Cloud Bridge (colab_drive_bridge.mjs) - Drive Mount + gdrive_cli Parity, SHA-256 Sync, 5-Min Stuck Alarm"]
+  DRIVE["Google Drive Workspace (NorthBarn-Cloud-GPU) - inputs, models, cache, tools, jobs queue, heartbeat"]
+  COLAB["Unified 1-Click 96 GB Colab Worker (3 Cells) - RTX PRO 6000 Blackwell, 20m Idle Auto-Unassign"]
+  GOV["VramPhaseGovernor - Frees ComfyUI below 84,000 MiB before Gear B, Respawns ComfyUI in finally"]
+  GEARA["Gear A Creative Forge - Headless ComfyUI 8188, Blender 5.2, 6-Stem Audio, UniRig/KTX2, MegaSaM, GLSL FX"]
+  GEARB["Gear B Foundry and QA - Loopback vLLM 8000/8001 (72B VLM + 32B Coder), OmniParser, OpenEvolve, Chaos Fuzzer"]
+  PROMOTE["Auto-Sync and Promotion - assets3d, blockouts, fx_plates, takes, hub-audits upgrades, >=95/100 Visual Gate"]
+
+  HUB <--> AI
+  HUB --> BRIDGE
+  BRIDGE <--> DRIVE
+  DRIVE <--> COLAB
+  COLAB --> GOV
+  GOV --> GEARA
+  GOV --> GEARB
+  GEARA --> DRIVE
+  GEARB --> DRIVE
+  DRIVE --> PROMOTE
+  PROMOTE --> HUB
+```
+
+---
+
+## 2. Exact Setup & Folder Topology (PC ↔ Drive ↔ Colab)
+
+### 2.1 Local Windows Studio (`C:\Users\aaron\Documents\NorthBarn-Studio`)
+- **HTTP Server:** Loopback-only (`127.0.0.1:4900`) Node.js ESM server (`server.mjs`) with strict `Host`, `Origin`, `Sec-Fetch-Site`, and Content-Security-Policy browser shields.
+- **SQLite WAL Databases (Isolated per Studio, `STRICT` tables, `busy_timeout=5000`, `BEGIN IMMEDIATE`):**
+  - `data/studio-relay.db` — Film projects, shots, takes, Stage 2 FTS5 entity index (`film_entities_fts`), approvals, `film_system_proofs` (HMAC-sealed), `colab_cloud_jobs` (persistent cloud queue tracking), Relay tickets & stage receipts, UI annotations, Stage Magic tricks.
+  - `data/studio-sim.db` — Persistent `studio_notes` and `sim_lessons` (including automatic pass-after-fail `recovery_win` lessons).
+  - `data/studios/game.db` — Isolated Game Studio projects & FTS5 asset registry (`hbhl_sim` vs `pure_beef` strict division separation).
+  - `data/studios/app.db` — Isolated App & Web Studio projects, UI style packs, and vector assets.
+  - `data/studios/music.db` *(queued next in `studio#34`)* — Isolated Music, Voice & Dialogue Chest.
+- **Per-Project Output Layout (`data/film-projects/<projectId>/`):**
+  - `audio/` & `stems/` — Song master, 6 lossless `.flac` stems, `stem-score.json` (`nbs.stem-score.v2`), streaming `peaks.json`, `lyrics.srt` / `lyrics.vtt`.
+  - `refs/` — Persistent Stage 2 Reference Vault sheets + Lock 1 split `[Face | Head-Masked Body]` reference cards.
+  - `assets3d/` — Auto-promoted forged & rigged 3D assets (`<characterSlug>.glb`, `<locationSlug>-env-relief.glb`).
+  - `staging/` & `blockouts/` — `@neon-artist` Blender 5.2 Python scenes, `1080p/4K` renders, Start/Mid/End anchor PNGs, fused Depth/Normal AOV guide MP4s, top-down `(x, z)` SVG floor plans.
+  - `fx_plates/` — 60fps GLSL / Geometry Nodes stem-FX MP4s and imported TiXL v4.4 Desktop plates.
+  - `takes/` & `exports/` — ComfyUI `Wan 2.2` 720p/1080p takes, native `SeedVR2 4K` masters (`3840×2160`), and `16:9` / `9:16` exports.
+
+### 2.2 Canonical Google Drive Workspace
+Windows Google Drive for Desktop mounts the exact same folder that Colab mounts on Linux:
+- **Windows:** `G:\My Drive\NorthBarn-Cloud-GPU\` (overridable via `NBS_GDRIVE_MOUNT_DIR`)
+- **Colab Linux:** `/content/drive/MyDrive/NorthBarn-Cloud-GPU/`
+
+```text
+NorthBarn-Cloud-GPU/
+├── NorthBarn_Ultra_96GB_Worker.ipynb       # Unified 3-cell 1-Click Master Worker (+ .bak custody)
+├── NorthBarn_96GB_Hub_Deep_Audit.ipynb     # Standalone 4-cell Foundry Audit Notebook (+ .bak custody)
+├── worker_heartbeat.json                   # Live 30s worker telemetry (GPU, free VRAM, Comfy/vLLM state, active job)
+├── manifest/
+│   └── expected_worker_version.json        # Expected notebook/helper SHA-256 parity manifest
+├── tools/
+│   ├── blender_stage_worker.py             # Headless Blender 5.2 look-dev + Depth/Normal AOV renderer
+│   ├── stem_score_worker.py                # nbs.stem-score.v2 + multi-tier streaming peaks.json
+│   ├── glb_rig_ktx2_inspector.py           # Binary glTF 2.0 skeleton/ARKit52/KTX2 + division validator
+│   ├── hub_audit_bundler.py                # Custody-scrubbed Hub twin bundler/hydrator
+│   └── colab/
+│       ├── handler_stage3_blender_forge.py # Turnaround slicer + Pixal3D/Trellis2 ComfyUI + Blender 5.2
+│       ├── handler_shader_geonodes_fx.py   # 60fps GLSL GPUOffScreen + Blender GeoNodes + TiXL plate import
+│       ├── handler_hub_stem_score_v2.py    # BS-RoFormer 6-stem + WhisperX + Beat This!
+│       ├── handler_game_rig_ktx2_glb.py    # UniRig + NVIDIA Audio2Face-3D 52 ARKit + gltfpack KTX2
+│       ├── handler_film_ref_to_3d_scene.py # MegaSaM + Depth Pro 2 + SAM 2 video-to-3D decompiler
+│       └── handler_hub_deep_audit_96gb.py  # VramPhaseGovernor + 72B VLM + OmniParser + OpenEvolve + 5-Lane Gauntlet
+├── cache/
+│   ├── blender/                            # Cached Blender 5.2.2 Linux x64 tarball (fast warm boot)
+│   ├── torchinductor/                      # Persistent PyTorch Inductor compiled kernels
+│   ├── triton/                             # Persistent Triton GPU kernels
+│   └── vllm/                               # Persistent vLLM compilation cache
+├── models/                                 # Cached once on Drive, warm-copied to Colab NVMe (/content/)
+│   ├── diffusion_models/                   # Wan 2.2 VACE/Animate/S2V 14B BF16, SeedVR2 7B, Trellis2, Pixal3D
+│   ├── loras/                              # Wan 2.2 Animate Relight LoRA (+ optional legacy Lightx2v)
+│   ├── text_encoders/                      # umt5_xxl_fp16
+│   ├── vae/                                # wan_2.1_vae, seedvr2_ema_vae, trellis_2 shape & texture VAEs
+│   ├── clip_vision/                        # clip_vision_h, dino_v3_L_naf_fp32
+│   ├── audio_encoders/                     # wav2vec2_large_english_fp16
+│   ├── ben3/ · depth_pro_2/ · megasam/ · sam2/ · unlimited_svg/ · longcat_avatar/
+│   ├── bs_roformer/ · whisperx/ · beat_this/ · unirig/ · audio2face_3d/
+│   └── foundry_96gb/                       # Qwen2.5-VL-72B-AWQ, UI-TARS-72B, Qwen2.5-Coder-32B-AWQ, OmniParser v2, Florence-2, VideoScore, One-Align
+├── inputs/                                 # Staged frames, blockouts, AOV videos, audio slices, audit tarballs
+├── jobs/
+│   ├── pending/                            # Atomic *.json job specs dropped by Hub
+│   ├── running/                            # Claimed by Colab worker (shutil.move)
+│   ├── done/                               # Completed receipt *.json + <jobId>/ artifact folders
+│   └── failed/                             # Failed job *.json + <jobId>.error.json stack traces
+└── results/                                # Mirrored <jobId>/ outputs + result.json / error.json
+```
+
+### 2.3 Google Drive Bridge Mechanics ([colab_drive_bridge.mjs](file:///C:/Users/aaron/Documents/NorthBarn-Studio/src/colab_drive_bridge.mjs))
+- **Dual-Transport Parity (`mount` + `gdrive_cli`):** Prefers mounted `G:\My Drive\NorthBarn-Cloud-GPU` for instant filesystem I/O and transparently falls back to `gdrive` CLI with identical folder structure, SHA-256 skipping, `.ipynb.bak` notebook backups, heartbeat reading, and artifact promotion.
+- **Duplicate-Folder Guard (`detectDuplicateDriveFolders`):** Actively scans for Google Drive collision folders like `NorthBarn-Cloud-GPU (1)` or `(2)` (the exact root cause of a 61-poll silent hang caught on Dec 6) and alerts loudly.
+- **SHA-256 Auto-Sync (`syncColabHelperScripts` + `ensureDriveCloudWorkspace`):** Whenever a job is pushed, unchanged files are skipped by SHA-256; changed notebooks automatically create `<name>.ipynb.bak` before overwriting, and `data/cloud-drive-ids.json` records `updatedAt`, `notebookHashes`, and `helperHashes`.
+- **SQLite Persistence & 5-Minute Stuck-Job Alarm (`studio#38`):** Tracks jobs in `colab_cloud_jobs` (`STRICT` table) across server restarts. `checkColabJobPickupStaleness` checks both pending job age (`>= 300s` with `0` pickup) and `worker_heartbeat.json` staleness (`>= 300s`), surfacing a visible Hub/Film banner telling Aaron to click **Run all** in Colab.
+- **Slug-Safe Artifact Promotion (`syncColabProjectResults`):** Automatically copies completed `.glb` outputs (`character_glb`, `rigged_ktx2_glb`, `depth_relief_env_mesh`, `assembled_scene_glb`) atomically into `<projectDir>/assets3d/<slug>.glb`, Stage 3 renders/AOVs into `blockouts/`, FX plates into `fx_plates/`, and Gear B audit reports/Top-3 HTML upgrades into `data/hub-audits/<jobId>/upgrades/`.
+
+---
+
+## 3. Exact ComfyUI Integration (Zero Node Spaghetti)
+
+Aaron **never** opens a messy ComfyUI node graph to use the Studio Hub. Following the locked *"Olivio-Style" Headless API* architecture, the Hub exposes clean plain-English controls and **Tool-Mix Pills**, generates verified ComfyUI API JSON graphs in Python, executes them over loopback HTTP (`127.0.0.1:8188`) inside the 96 GB Colab GPU, and pulls the finished media directly back into SQLite.
+
+### 3.1 How ComfyUI Boots & Runs Inside 96 GB Colab
+In [NorthBarn_Ultra_96GB_Worker.ipynb](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/colab/NorthBarn_Ultra_96GB_Worker.ipynb):
+- **Core + Custom Nodes Cloned to `/content/ComfyUI`:**
+  1. `comfyanonymous/ComfyUI` (core)
+  2. `Kosinkadink/ComfyUI-VideoHelperSuite` (`VHS_VideoCombine` H.264 MP4 output)
+  3. `kijai/ComfyUI-KJNodes`
+  4. `numz/ComfyUI-SeedVR2_VideoUpscaler` (`SeedVR2*` 4K diffusion upscaling nodes)
+- **Launch Command (Cell 3):**
+  ```text
+  python3 main.py --listen 127.0.0.1 --port 8188 --disable-auto-launch --highvram --fast --use-sage-attention
+  ```
+  - `--highvram`: Keeps 14B BF16 diffusion weights hot in the 96 GB VRAM between segments (no slow CPU offloading).
+  - `--use-sage-attention`: Enabled automatically when `sageattention` is importable, speeding up 14B video attention on Blackwell.
+  - **Blackwell Precision & Persistent Kernel Caches:** Enables TF32 matmul/cuDNN + Flash/Mem-Efficient SDPA and mounts Drive caches at `TORCHINDUCTOR_CACHE_DIR` and `TRITON_CACHE_DIR`.
+- **Automatic `TorchCompileModel` Graph Injection (`_inject_comfy_torch_compile_nodes`):**
+  - Before submitting a video/upscale graph to `POST http://127.0.0.1:8188/prompt`, Cell 3 checks `GET /object_info`. If `TorchCompileModel` exists, it automatically inserts a `TorchCompileModel` (`backend: "inductor"`) node downstream of every `UNETLoader` / `CheckpointLoaderSimple` `[nid, 0]` output.
+  - **Safety Guard for 3D Graphs:** `_is_trellis_or_pixal3d_graph()` explicitly **skips and strips** `TorchCompileModel` on any graph containing `Trellis2*` or `Pixal3D*` nodes so sparse-voxel 3D graphs never fail compilation.
+- **Execution & Polling Loop (`_run_comfy_graph`):**
+  1. Copies job inputs from Drive `inputs/` into `/content/ComfyUI/input/`.
+  2. `POST http://127.0.0.1:8188/prompt` with `client_id: "nbs-ultra-96gb"`.
+  3. Polls `GET http://127.0.0.1:8188/history/<prompt_id>` every 2s until the target output node emits `videos`, `images`, `gifs`, or `3d` files (or fails closed on ComfyUI `status_str == "error"`).
+  4. Copies verified outputs into Drive `jobs/done/<jobId>/` and `results/<jobId>/` with SHA-256 receipts.
+
+### 3.2 All 6 ComfyUI Graph Topologies Used by Studio Hub
+
+| # | Pipeline Role | Builder Module | Primary ComfyUI Nodes | Exact Models Used | Output |
+|---|---|---|---|---|---|
+| **1** | **Stage 3 3D Hero Mesh Forge** (`film_stage3_blender_forge`) | [handler_stage3_blender_forge.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/colab/handler_stage3_blender_forge.py) (`build_stage2_to_glb_workflow`) | **Pass 1 Structure:** `LoadImage` (front/left/back/right) → `CLIPVisionLoader` → `Pixal3DMultiViewConditioning` (or `Trellis2Conditioning`) → `EmptyTrellis2LatentStructure` → `CFGOverride` + `RescaleCFG` + `ModelSamplingSD3` → `KSampler` → `VaeDecodeStructureTrellis2`<br>**Pass 2 Shape:** `Trellis2ShapeStage` → `KSampler` → `Trellis2UpsampleStage` → `KSampler` → `VaeDecodeShapeTrellis`<br>**Pass 3 Texture & Bake:** `Trellis2TextureStage` → `KSampler` → `VaeDecodeTextureTrellis` → `RemeshMesh` (768) → `DecimateMesh` (700k) → `UnwrapMesh` (up to 4K) → `BakeTextureFromVoxel` + `BakeAmbientOcclusion` + `BakeNormalMapFromMesh` → `ApplyTextureToMesh` → `MeshToFile3D` → `SaveGLB` | `pixal3d_int8_convrot.safetensors` (multi-view) or `trellis_2_int8_convrot.safetensors` (single-view), `dino_v3_L_naf_fp32.safetensors`, `trellis_2_shape_vae_bf16.safetensors`, `trellis_2_texture_vae_bf16.safetensors` | Textured `.glb` auto-promoted to `<projectDir>/assets3d/<characterSlug>.glb` |
+| **2** | **Stage 5 Default Cinema Video** (`wan22_vace_bf16_4k`) | [studio_media_worker.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/studio_media_worker.py) (`_build_wan22_vace_graph`) | `CLIPLoader` (`wan`) + `VAELoader` + `LoadImage` (start/split ref) + `LoadVideo`/`GetVideoComponents` (3D/AOV drive) + optional `LoadVideo`→`ImageToMask` (`control_masks` for Start/End anchors) → **`WanVaceToVideo`** (single `control_video` `[T,H,W,3]` socket, clamped `strength` `0.55–0.85`) → Dual **`KSamplerAdvanced`** (High-Noise steps `0..12` → Low-Noise steps `12..24`, `ModelSamplingSD3` shift driven by `TeaRideSampler`) → `TrimVideoLatent` → `VAEDecode` → `VHS_VideoCombine` | `wan2.2_fun_vace_high_noise_14B_bf16.safetensors`, `wan2.2_fun_vace_low_noise_14B_bf16.safetensors`, `umt5_xxl_fp16.safetensors`, `wan_2.1_vae.safetensors` | `1280×720` 24fps stitched `take.mp4` (up to 193-frame segments chained via tail frames + 5-frame FFmpeg `xfade`) |
+| **3** | **Stage 5 Character Pose & Relight** (`wan22_animate_bf16_4k`) | [studio_media_worker.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/studio_media_worker.py) (`_build_wan22_animate_graph`) | `CLIPVisionLoader` + `CLIPVisionEncode` → **`WanAnimate2ToVideo`** (`pose_video` + `reference_image`) → `LoraLoaderModelOnly` (Relight LoRA) → `ModelSamplingSD3` → `KSampler` (20 steps) → `TrimVideoLatent` → `VAEDecode` → `VHS_VideoCombine` | `wan2.2_animate_14B_bf16.safetensors`, `wan2.2_animate_14B_relight_lora_bf16.safetensors`, `clip_vision_h.safetensors`, `umt5_xxl_fp16.safetensors`, `wan_2.1_vae.safetensors` | `1280×720` 24fps relit character animation `take.mp4` |
+| **4** | **Stage 5 Singing & Dialogue Lip-Sync** (`longcat_avatar_16`) | [studio_media_worker.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/studio_media_worker.py) (`_build_longcat_avatar_graph`) | `AudioEncoderLoader` + `LoadAudio` (16 kHz mono WAV vocal stem or `Qwen3-TTS` dialogue) → `AudioEncoderEncode` → **`WanSoundImageToVideo`** (`audio_encoder_output` + `ref_image` + `control_video`) → `ModelSamplingSD3` → `KSampler` (20 steps) → `VAEDecode` → `VHS_VideoCombine` | `wan2.2_s2v_14B_bf16.safetensors`, `wav2vec2_large_english_fp16.safetensors`, `umt5_xxl_fp16.safetensors`, `wan_2.1_vae.safetensors` | Lip-synced singing/talking `take.mp4` |
+| **5** | **Stage 7 Native 4K Cinema Master** (`film_seedvr2_upscale` / `master4k: true`) | [studio_media_worker.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/studio_media_worker.py) (`_build_seedvr2_4k_graph`) | `LoadVideo` (`720p_src.mp4`) → `GetVideoComponents` → `SeedVR2Preprocess` (`3840×2160`) → `VAEEncode` → `SeedVR2TemporalChunk` (`25` frames, `4` overlap) → `SeedVR2Conditioning` → 1-step `KSampler` (`euler`/`simple`) → `SeedVR2TemporalMerge` → `VAEDecode` → `SeedVR2PostProcessing` (`wavelet` color match) → `VHS_VideoCombine` + FFmpeg AAC audio mux | `seedvr2_7b_sharp_fp16.safetensors`, `seedvr2_ema_vae_fp16.safetensors` | Native `3840×2160` `take_4k_master.mp4` (tagged with honest SeedVR2 provenance badge vs local FFmpeg Lanczos) |
+| **6** | **Legacy Local/Cloud Fallback** (`wan21_scail_legacy`) | [studio_media_worker.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/studio_media_worker.py) (`_build_scail_graph`) | `WanSCAILToVideo` + `LoraLoaderModelOnly` (6-step Lightx2v distill) → `KSampler` → `VAEDecodeTiled` → `SaveWEBM` (only when explicitly requested) | `Wan21-14B-SCAIL-preview_fp8_e4m3fn_scaled_KJ.safetensors`, `lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors` | `832×480` 16fps legacy take |
+
+### 3.3 Dynamic Preprocessing Injected Into ComfyUI Graphs (`_run_optional_preprocess` + `_wire_preprocess_into_comfy_graph`)
+Before Segment 0 enters ComfyUI on Colab, Cell 3 automatically wires verified open-weights preprocessors directly into the ComfyUI node graph:
+1. **BEN3 Foreground Matting (`PramaLLC/BEN3`, MIT):** Cuts clean alpha foreground mattes from the painted start frame and wires nodes `30` (`LoadImage`) → `31` (`InvertMask`) → `32` (`ImageCompositeMasked`) into `WanVaceToVideo` (`reference_image`), `WanSoundImageToVideo` (`ref_image`), and `CLIPVisionEncode`.
+2. **Temporal Blender Depth/Normal AOV Fusion vs Depth Pro 2:**
+   - **Preferred (Blender 5.2 AOV Path):** `studio_media_worker.py` (`--aov-control-mp4`, `--aov-blend 0.65`) pre-fuses the Blender 5.2 RGB guide + normalized Depth/Normal AOV guide MP4 into the single `[T, H, W, 3]` `control_video` tensor and sets `temporalAovFused: true`. Cell 3 detects `temporalAovFused: true` and **skips** static single-frame Depth Pro 2 blending so temporal camera motion stays crisp.
+   - **Single-Image Fallback:** When `temporalAovFused` is `false`, Cell 3 runs `apple/DepthPro2-H` + `DepthPro2-focal` (`torch.compile` accelerated) and injects nodes `33` (`LoadImage`) → `34` (`ImageScale`) → `35` (`ImageBlend`, `blend_factor: 0.22`) into `control_video` / `pose_video`.
+3. **Musical Conditioning (`TeaRideSampler`):** `studio_media_worker.py` reads `stem-score.json` across `[inSec..outSec]` and computes `cfgScaleHint` (`3.5..7.5`), `motionScaleHint` (`0.75..1.5`), `ModelSamplingSD3` `shift`, and per-shot `vaceStrength` (`0.62` for close-ups/micro-acting, `0.72` balanced, `0.82` for wide camera sweeps — strictly clamped inside `[0.55, 0.85]`, retiring the old hardcoded `0.96` polygon lock).
+4. **Continuity Lock 1 & Lock 4 Integration:**
+   - **Lock 1:** Optional `--face-ref` + `--body-ref` automatically composites a `[640×720 Sharp Face Close-Up | 640×720 Head-Masked Body]` split PNG onto `#1E2430` studio slate as `start_png`.
+   - **Lock 4:** Optional `--lock4-preroll` adds a `1.0s` static spatial-settle pre-roll and `0.25s` tail pad during ComfyUI video generation, then deterministically trims both off in FFmpeg **before** muxing the `[inSec..outSec]` song slice so beat alignment never shifts.
+5. **Local ComfyUI Touchpoints Still Kept Lightweight:**
+   - Stage 1 Style LoRA scanner in [film_studio_api.mjs](file:///C:/Users/aaron/Documents/NorthBarn-Studio/src/film_studio_api.mjs) reads `D:\ComfyUI\ComfyUI\models\loras\*.safetensors` metadata (read-only) to present LoRA cards & trigger words.
+   - Local `D:\ComfyUI\ComfyUI` headless runner (`_ensure_local_comfy_running` + `_free_local_comfy_vram`) remains available only for explicit local debug tests — production compute routes to 96 GB Colab.
+
+---
+
+## 4. `VramPhaseGovernor` — How Gear A (ComfyUI) & Gear B (72B vLLM) Share One 96 GB GPU
+
+Because ComfyUI launches with `--highvram`, PyTorch's CUDA allocator holds onto cached VRAM pools that would cause Gear B's dual loopback `vLLM` servers (`0.56` 72B VLM + `0.26` 32B Coder = `~78.7 GiB`) to OOM.
+
+[handler_hub_deep_audit_96gb.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/colab/handler_hub_deep_audit_96gb.py) solves this deterministically via **`VramPhaseGovernor`**:
+
+```mermaid
+sequenceDiagram
+  participant Worker as Unified Colab Worker (Cell 3)
+  participant Gov as VramPhaseGovernor
+  participant Comfy as ComfyUI (:8188 --highvram)
+  participant GPU as nvidia-smi (96 GB RTX PRO 6000)
+  participant vLLM as Loopback vLLM (:8000 VLM / :8001 Coder)
+
+  Worker->>Gov: enter_gear_b() for hub_deep_audit_96gb / gauntlet
+  Gov->>Comfy: POST /free (unload_models=true, free_memory=true)
+  Gov->>GPU: Query free VRAM MiB
+  alt Free VRAM < 84,000 MiB (~82 GiB)
+    Gov->>Comfy: terminate() and wait() COMFY_PROC
+    Gov->>GPU: gc.collect() + torch.cuda.empty_cache() + re-check >= 84,000 MiB
+  end
+  Gov->>vLLM: Boot :8000 Qwen2.5-VL-72B-AWQ (0.56) + optional :8001 Qwen2.5-Coder-32B-AWQ (0.26)
+  Note over Worker,vLLM: Run Playwright + OmniParser v2 + 72B VLM + VideoScore + OpenEvolve + Chaos Fuzzer
+  Worker->>Gov: exit_gear_b() (inside finally block)
+  Gov->>vLLM: terminate() vLLM servers + empty_cache()
+  Gov->>Comfy: Respawn COMFY_PROC (--highvram --fast --use-sage-attention)
+  Gov->>Worker: Emit worker_heartbeat.json (comfyReady=true, vllmReady=false)
+```
+
+---
+
+## 5. Complete Tool, Model & Job-Kind Inventory (100% Commercial-Clean)
+
+Every model and library on the 96 GB Colab stack is strictly permissive (`MIT`, `Apache-2.0`, `BSD`, `ISC`). Non-commercial traps (`GVHMR`, `SMPL`, `YuE`, `SongBloom`, `MiniMax`, `AGPL`) are explicitly banned/rejected.
+
+### 5.1 Unified Worker's 14 Live Job Kinds (`SUPPORTED_KINDS`)
+
+| Job Kind | Gear | Handler / Executor | What It Produces |
+|---|---|---|---|
+| `film_stage3_blender_forge` | A | [handler_stage3_blender_forge.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/colab/handler_stage3_blender_forge.py) + [blender_stage_worker.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/blender_stage_worker.py) | Slices Stage 2 turnaround sheets → builds `Pixal3D`/`Trellis2` `.glb` via ComfyUI → builds `Depth Pro 2` relief environment mesh → runs headless Linux **Blender 5.2** (`1080p/4K` Cycles/EEVEE-Next, `AgX`, 4 look-dev fixes) → exports MP4 + Start/Mid/End PNGs + normalized Depth/Normal AOV guide MP4 |
+| `film_shader_geonodes_fx` / `shader_geonodes_fx` | A | [handler_shader_geonodes_fx.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/colab/handler_shader_geonodes_fx.py) | 60fps `1080p/4K` code-driven GLSL (`GPUOffScreen`) and/or Blender 5.2 Geometry Nodes FX across 5 presets (`tear-reflection-ripple`, `beat-pulse-bloom`, `rain-streaks`, `starlight-motes`, `aurora-ribbons`), Kandinsky stem-to-color synced, Ruskin `<= 0.84` cap, `<= 3 Hz` flash limiter, plus TiXL v4.4 plate compositing & real `ffprobe` frame-delta verification |
+| `film_scail_v2v` / `film_ultra96_v2v` | A | Cell 3 + ComfyUI `:8188` | Full `nbs.colab-ultra96.v2` video synthesis (`Wan 2.2 VACE 14B BF16`, `Wan 2.2 Animate 14B + Relight`, or `Wan 2.2 S2V / LongCat-Avatar`) + optional `SeedVR2 7B Sharp FP16` 4K master |
+| `film_seedvr2_upscale` | A | Cell 3 + ComfyUI `:8188` | Standalone `SeedVR2 7B Sharp FP16` native `3840×2160` 4K video upscale & audio mux |
+| `film_qwen_sheet` | A | Cell 3 + ComfyUI `:8188` | Cloud Stage 2 reference/turnaround sheet graph execution |
+| `game_trellis_glb` | A | Cell 3 + ComfyUI `:8188` | Standalone `TRELLIS.2` / `Pixal3D` 3D prop/character `.glb` forge |
+| `game_rig_ktx2_glb` | A | [handler_game_rig_ktx2_glb.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/colab/handler_game_rig_ktx2_glb.py) + [glb_rig_ktx2_inspector.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/glb_rig_ktx2_inspector.py) | `UniRig` (MIT) humanoid skeleton & skin weights (`JOINTS_0`/`WEIGHTS_0`) → `NVIDIA Audio2Face-3D` (MIT/Apache-2.0) 52 ARKit facial blendshapes → `gltfpack -tc` (MIT) KTX2/BasisU compression (~8× smaller VRAM) → binary `.glb` & `hbhl_sim`/`pure_beef` division lock check |
+| `hub_stem_score_v2` | A | [handler_hub_stem_score_v2.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/colab/handler_hub_stem_score_v2.py) + [stem_score_worker.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/stem_score_worker.py) | `BS-RoFormer` (MIT) 6-stem lossless FLAC (`drums`, `bass`, `melodics`, `vocals`, `guitar`, `piano`) + `Beat This!` (MIT) downbeats/sections/drops + `WhisperX` (BSD-2) millisecond word/phoneme/ARKit-viseme alignment (`.srt`/`.vtt`) + `nbs.stem-score.v2` + multi-tier streaming `peaks.json` (256/1024/4096) |
+| `film_ref_to_3d_scene` | A | [handler_film_ref_to_3d_scene.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/colab/handler_film_ref_to_3d_scene.py) | `MegaSaM` (Apache-2.0) 6-DoF camera trajectory + `Depth Pro 2` metric depth-relief height grids + `SAM 2.1 Hiera Large` (Apache-2.0) subject masks → `nbs.stage3-custom-scene.v1` JSON |
+| `hub_unlimited_svg` | A | Cell 3 (`baidu/Unlimited-SVG`) | Multi-layer editable `<svg>` brand marks, logos, and icons traced from raster art on GPU |
+| `hub_deep_audit_96gb` | B | [handler_hub_deep_audit_96gb.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/colab/handler_hub_deep_audit_96gb.py) | Custody-scrubbed Hub twin hydration → Playwright multi-viewport (`1440×900`, `1280×800`, `390×844`) + `OmniParser v2.0` (`onnxruntime-gpu` + `Florence-2`) + `Qwen2.5-VL-72B-AWQ` / `UI-TARS-72B` critique → API & SQLite WAL chaos fuzzer → `VideoScore-Qwen2-VL` + `librosa` beat forensics → ranked `improvementRadar` → `OpenEvolve` + `Qwen2.5-Coder-32B-AWQ` Top-3 clickable Dual-Theme UI upgrades |
+| `hub_full_limits_gauntlet_96gb` | B | [handler_hub_deep_audit_96gb.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/colab/handler_hub_deep_audit_96gb.py) | Full unmocked 5-lane cross-studio stress gauntlet (`film`, `game`, `app`, `audio`, `chaos`) enforcing `>= 95/100` pass threshold, `< 42 ms` median beat drift, `0` critical chaos findings → `gauntlet_report.json` + `gauntlet_lanes.json` |
+
+### 5.2 AI Creative Crew & Local Lightweight Tools (Running Alongside Colab)
+
+| Role | Engine / Tool | Purpose & Guardrails |
+|---|---|---|
+| **Stage 1 Story-from-Thoughts (`@hydrogen-story`)** | `gemini-4-hydrogen` (`high`/`xhigh`) → `gemini-4-hydrogen-low` → `gemini-4-carbon` ([hydrogen_story_thoughts.mjs](file:///C:/Users/aaron/Documents/NorthBarn-Studio/src/hydrogen_story_thoughts.mjs)) | **Pass 1:** Zero-JSON raw prose thinking + out-loud `FIRST-TROPE THROWAWAY` → saved & tunable in Stage 1 **Story Thought Stream & Tuner Drawer** (Keep/Steer/Cut). **Pass 2:** Strict JSON compiler producing Beat Cards + per-beat `ToolMixPlan` + JS Noun Bouncer. **Pass 3:** Separate `Carbon` Continuity Critic (fail-closed). |
+| **Art Director & Blender Coder (`@neon-artist` v2)** | `gemini-4-neon` (`high`) → `gemini-4-hydrogen-low` → JS Bouncer → Fresh-Session `gemini-4-neon` Visual Eye ([neon_artist_canon.mjs](file:///C:/Users/aaron/Documents/NorthBarn-Studio/src/neon_artist_canon.mjs)) | `lock-nouns-free-verbs-v2`: Zero-JSON prose riff + Blender 5.2 Python / ToolMix authoring + Ruskin `<= 0.84` broad luminance clamp + fail-closed **`>= 95/100`** Blind Visual Critic (`stage3_quality_gate.mjs` + `stage3_blender_director.mjs`). |
+| **Jarvis Co-Director & Showrunner** | `gemini-4-carbon` / `gemini-4-hydrogen` via [antigravity_bridge.mjs](file:///C:/Users/aaron/Documents/NorthBarn-Studio/src/antigravity_bridge.mjs) | Sticky prefix-cache conversation affinity (`<= 256` active chains), `X-Session-Id` routing to loopback Colab `vLLM` when running inside the Colab twin, `nbs-capability-truth-solver` Turn-1 honesty map. |
+| **2D Artist (Stage 2 Sheets & Stage 4 Keyframes)** | `gemini-nano-banana-2.1` | Paints Stage 2 turnaround sheets and Stage 4 Start/End keyframes (zero silent gradient fallback PNGs — fails closed if unavailable). |
+| **Live Voice Dictation (`0 MB` GPU VRAM)** | `Sherpa-ONNX Streaming Zipformer` (`~8 ms`) + `NVIDIA Parakeet TDT 0.6B INT8` (`~212 ms`) | AirPods-first live word-by-word CPU speech streaming across `/hub`, `/`, `/studios/game`, `/studios/app`. |
+| **Hybrid Memory Indexing (`0 MB` Idle VRAM)** | Local Ollama (`qwen3-embedding:0.6b` + `nbs-hermes-qwen35-4b-64k`, `keep_alive: 0`) | Indexes Vault/doc chunks into `film_doc_embeddings` and unloads immediately to `0` active models. |
+
+### 5.3 Queued Next Right After Gauntlet Clears — Music, Voice & Lip-Sync Studio (`studio#34`)
+Already designed and queued behind `studio#39` on the exact same 96 GB Colab worker (100% MIT / Apache-2.0, zero MiniMax):
+- **Music Engine:** `ACE-Step 1.5 XL` (`MIT` — 48 kHz stereo full songs `10s` to `10 min`, lyrics/instrumentals, section repainting, style LoRAs).
+- **Character Voice & Multi-Speaker Dialogue:** `Qwen3-TTS 1.7B` (`Apache-2.0` — `VoiceDesign` from plain-English prompt, `CustomVoice`, and `Base` 3s–5s Reference Vault voice lock so a character keeps the exact same voice across every scene).
+- **Seamless Singing & Talking Lip-Sync:** Feeds either isolated Lead Vocals or `Qwen3-TTS` dialogue (with automatic `-10 dB` score ducking) straight into the already-cached `Wan 2.2 S2V 14B` (`WanSoundImageToVideo`) + `LongCat-Video-Avatar-1.6` / `InfiniteTalk`.
+- **Two UI Doors:** Mode A standalone chest at `/studios/music` (`data/studios/music.db`) + Mode B bolt-on snap-tool inside Video Studio (`/?snap=tools&tool=music-forge`).
+
+---
+
+## 6. Cross-Studio Workflow & Plain-English UI (`EveryControlDoesWhatItSays`)
+
+All internal studios use **Pure Studio Flow Dark (`#0B0E14`)** with strict **Plain-English UI enforcement** (automated static scanners block raw jargon like `.glb`, `VRAM`, `Qwen*`, `WebGL2`, `SQLite`, `CUDA`, `5090` from leaking into user-facing UI labels; `/studios/app` adds Dual-Theme `#0B0E14` Dark + `#F4F5F7` Sunlight `>= 4.5:1` WCAG AA).
+
+### 6.1 Cross-Studio Tool-Mix Pills ([hub_capability_map.mjs](file:///C:/Users/aaron/Documents/NorthBarn-Studio/src/hub_capability_map.mjs))
+Every Beat Card (Film `/`) and Stage Card (Game `/studios/game`, App `/studios/app`) shows clickable plain-English **Tool-Mix Override Pills** (`ToolMixPlan`, `pinnedByDirector: true` when clicked) plus an inline **Preview / Watch** player:
+- **Music & Video Studio (`/`):** `Blender 5.2 Cinema Stage` · `3D Hero Mesh & Auto-Rig` · `60fps Beat-Reactive FX` · `Motion Graphics Clip Blend` (TiXL v4.4 plate import) · `Cinema Motion Finish` (`0.62–0.82` VACE) · `Stem-Synced Vocal Performance` · `Reference Clip Camera Match` · `6-Stem Audio & Beat Map` · `4K Master Finish`.
+- **Game Studio (`/studios/game`):** `Real 3D Mesh & Auto-Rig` · `6-Stem Audio Sync` · `Interactive 3D Canvas` (real playable Three.js + GLSL slice replacing old text-only rubber-stamps) · `Beat-Locked Stage FX`.
+- **App & Web Studio (`/studios/app`):** `Dual-Theme Offline PWA` · `Clean Component Preview` · `Vector Brand & Icon Craft` (`Unlimited-SVG`) + `OpenEvolve` Top-3 WCAG AA multi-take synthesis.
+
+### 6.2 Music & Video Studio 7-Stage Pipeline + 5 Continuity Locks (`studio#32`)
+1. **Stage 1 — Story, Song & Style:** Load song → 96 GB `hub_stem_score_v2` (6-stem FLAC + beat/drop map + streaming `peaks.json`) → `@hydrogen-story` Zero-JSON Thoughts & **Interactive Thought-Tuner Drawer** → Beat Cards with clickable **Tool-Mix Pills** → `Carbon` Continuity Critic lock.
+2. **Stage 2 — Cast, Worlds & Props (Reference Vault):** Paint multi-angle sheets + **Lock 1** split `[640×720 Sharp Face Close-Up | 640×720 Head-Masked Body]` cards + **Lock 5** crisp sign/banner/jersey typography pass + FTS5 continuity-aware matcher.
+3. **Stage 3 — 96 GB Blender 5.2 Staging, Cameras & 60fps FX:** **Lock 3** top-down `(x, z)` architectural room floor plan + `@neon-artist` v2 Python authoring → 96 GB `film_stage3_blender_forge` (`Pixal3D`/`Trellis2` `.glb` → auto-promoted to `assets3d/` + `1080p/4K` Cycles/EEVEE-Next + fused Depth/Normal AOV guide MP4) and/or `film_shader_geonodes_fx` (`60fps` GLSL/GeoNodes) → Fresh-session Blind Critic **`>= 95/100`** gate (+ 1 auto-repair retry).
+4. **Stage 4 — Painted Storyboard Flipbook:** Nano Banana 2.1 paints Start & End keyframes locked to Stage 3 framing and **Lock 2** verbatim 3,000–4,000 word Asset/Outfit/Voice packets (`0` paraphrasing) → full-song animatic flipbook.
+5. **Stage 5 — ComfyUI Shot Takes (`96 GB Colab`):** Multi-take `Wan 2.2 VACE (0.62–0.82)` / `Animate` / `S2V` over fused AOV + Start/End guides with **Lock 4** `1.0s` static settle pre-roll + `0.25s` tail drift trim → per-shot winner picker & isolated single-shot redo (honest `visualReview: "unavailable"` / `score: null` if vision QA is offline — zero invented scores).
+6. **Stage 6 — Edit, Color & Captions:** Beat-locked trim, cross-shot color matching, `WhisperX` `.srt`/`.vtt` captions, sound mix.
+7. **Stage 7 — Review & 4K Export:** Dual-video masters (3D Stage Master + Cinema Master), native `SeedVR2 7B Sharp FP16` `3840×2160` 4K mastering with honest provenance badge, `16:9` master & `9:16` Shorts.
+
+### 6.3 Main Hub Front Door (`/hub`)
+- **Live 96 GB Cloud Status & Stuck-Job Banner:** Reads `worker_heartbeat.json` (GPU name, free VRAM, Gear A/B state, active job) + Drive SHA-256 sync badge + automatic 5-minute stuck-job alarm banner.
+- **Self-Improving Hub & App UI Foundry Drawer:** 1-click queue/sync for `hub_deep_audit_96gb`, plain-English `improvementRadar`, and sandboxed `<dialog>` **Preview / Compare / Diff / Send to Jarvis** for the Top-3 `OpenEvolve` UI upgrade candidates.
+- **1-Click 5-Lane Stress Gauntlet Trigger** (`/api/hub/cloud-audit/gauntlet`) + **OS Proof Bar** (Stage 6 human sign-off) + **Unified Cross-Hub Asset Search** + **10-Trick Stage Magic Library**.
+
+---
+
+## 7. Anti-Fake Proof Locks & Verification Gates
+
+Assuming all tests pass, every build and render is mechanically guarded against shortcuts or false "done" claims:
+
+### 7.1 4-Lock Anti-Fake Proof Spine (`studio#42`)
+1. **Browser-Only Stage 6 Sign-Off + Boot Freshness (`server.mjs`):** `POST /api/shell/gate` (`mark_done`) requires real browser Fetch Metadata (`Sec-Fetch-Site: same-origin`, `Sec-Fetch-Mode: cors`, loopback `Origin`), blocks rapid bulk stamping (`429 BULK_SIGNOFF_BLOCKED`), and rejects sign-off (`409 SERVER_RESTART_REQUIRED`) if any edited `src/` file is newer than `SERVER_BOOT_TIME_MS`.
+2. **Dead-Island Wiring & Drive Parity (`tools/relay_guard.py`, `tools/nightly_audit.py`):** `check-wiring` fails any `src/*.mjs` module with `0` reachable callers from `server.mjs` / `public/`; `--check-live-proofs` verifies mounted Google Drive SHA-256 parity against the local repo.
+3. **HMAC-Sealed Live Proofs (`src/film_studio_api.mjs`):** Every `film_system_proofs` row carries an out-of-workspace `HMAC_SEAL_KEY` signature (`proof_hmac`) blocking external Python `sqlite3` inserts as `TAMPER_DETECTED`, and enforces real quality score thresholds (`>= 80` / `>= 95`) + zero fallback flags.
+4. **Bookkeeper Receipt Gate (`workflows/vault_bookkeeper.py`):** Refuses to record any `BRK-*` / `tkt_*` claim into the Studio Vault without an HMAC-valid Stage 5 `pass` receipt in `studio-relay.db`.
+
+### 7.2 Mandatory Pass Gates Before Sealing
+- **Per-Brick Unmocked `node --test` Suites** (`0` mocks, `0` synthetic fallback cards in `--strict-production`).
+- **Headless CDP UI Layout Gate (`tools/ui_layout_gate.mjs`):** `0` console errors, `0` `404`s, `0` overlaps across `/hub`, `/`, `/studios/game`, and `/studios/app`, plus `>= 4.5:1` WCAG AA contrast on `/studios/app` Dual-Theme.
+- **29-Check Done Gate (`tools/verify_done_gate.py --report`)** & **Nightly Audit (`tools/nightly_audit.py --check-routes --check-fakes --check-live-proofs`)**.
+- **Unmocked Live 96 GB 5-Lane Stress Gauntlet (`tools/run_96gb_five_lane_gauntlet.mjs`):** Exercises a real Hub → Drive → 96 GB Colab → Hub round-trip across all 5 lanes (`audio`, `3D forge/rig`, `Blender 5.2 + AOVs + 60fps Shader FX`, `Wan 2.2 VACE/S2V + SeedVR2 4K`, and `Gear B 72B VLM/OmniParser/OpenEvolve/VideoScore/Chaos`) requiring:
+  - **`>= 95/100`** visual critic pass score
+  - **`< 42 ms`** median `librosa` beat-onset drift
+  - **`0`** critical SQLite/API chaos findings or CDP layout violations
+
+---
+
+## 8. Honest Current Status Snapshot (Checked 2026-12-07 07:30 AM MST)
+
+Everything above describes the unified system once the active sprint clears. Here is the exact real-time status verified from `studio-relay.db`, `git log`, and disk right now:
+
+| Component / Brick | Current Status (2026-12-07 07:30 AM) | Notes |
+|---|---|---|
+| **4-Lock Anti-Fake Proof Hardening (`studio#42`: `01A-R2`, `01B`) & `BRK-NEON-ARTIST-02`** | `built` / `checked` / `tested` (Stages 1–5 PASS, at Stage 6 for Aaron's sign-off) | All 4 locks active and tested. |
+| **Colab Foundations (`studio#28` Foundry, `studio#29` Decompiler, `studio#30` 6-Stem v2, `studio#31` GLB Forge, `studio#35` Kernel Compile)** | `built` / `checked` / `tested` (Kanzo `done`) | All handlers, notebooks, and unit tests landed. |
+| **`@hydrogen-story` + Stage 1 Thought-Tuner Drawer (`studio#40`: `01A-1/2`, `01B-1/2`)** | `built` / `checked` / `tested` (Stages 1–5 PASS, at Stage 6) | Holding Kanzo `doing` until `:4900` restart + live HTTP/CDP check. |
+| **Brick 1 (`BRK-CLOUD-BRIDGE-02A` — Drive parity, `.glb` auto-promotion, heartbeat, `studio#38` table)** | `built` / `checked` / `tested` (Stages 1–5 PASS, at Stage 6) | Verified in [colab_drive_bridge.mjs](file:///C:/Users/aaron/Documents/NorthBarn-Studio/src/colab_drive_bridge.mjs). |
+| **Brick 2 (`BRK-BLENDER-LOOKDEV-02B` — 4 Blender 5.2 fixes, AOVs, 60fps GLSL/GeoNodes FX)** | `in_progress` (`R3` at Stage 4 right now; `02B` & `02B-R2` at Stage 6) | Finishing final refinement pass. |
+| **Brick 3 (`BRK-UNIFIED-COLAB-02C` — 3-cell Master Worker, `VramPhaseGovernor`, VACE AOVs)** | `built` / `checked` / `tested` (Stages 1–5 PASS, at Stage 6) | Verified in [NorthBarn_Ultra_96GB_Worker.ipynb](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/colab/NorthBarn_Ultra_96GB_Worker.ipynb) & [handler_hub_deep_audit_96gb.py](file:///C:/Users/aaron/Documents/NorthBarn-Studio/tools/colab/handler_hub_deep_audit_96gb.py). |
+| **Brick 4 (`BRK-CAPABILITY-CANON-03A` — Cross-Studio Capability Map & `@neon-artist` v2)** | `built` / `checked` / `tested` (Stages 1–5 PASS, at Stage 6) | Verified in [hub_capability_map.mjs](file:///C:/Users/aaron/Documents/NorthBarn-Studio/src/hub_capability_map.mjs). |
+| **Bricks 5, 5B, 6, 7, 8 (`>=95/100` Director, 5 Continuity Locks `studio#32`, Film/Game/App Tool-Mix UI Pills, `studio#41` 9-bug Hygiene Sweep, `/hub` Heartbeat & Gauntlet Runner)** | Queued next in sequential Relay pipeline | Runs right after Brick 2 R3 clears. |
+| **Live RTX PRO 6000 96 GB Colab Execution & 5-Lane Round-Trip Gauntlet** | `not tested ("unknown - check")` | Awaits `:4900` restart + Aaron clicking **Run all** in `NorthBarn_Ultra_96GB_Worker.ipynb` on Colab. |
+| **Music, Character Voice & Lip-Sync Studio (`studio#34` — `/studios/music` + `ACE-Step 1.5 XL` + `Qwen3-TTS 1.7B` + `Wan 2.2 S2V`)** | Queued (`waits_on: studio#39`) | Launches immediately after the 5-Lane Gauntlet seals. |
+
+---
+
+## 9. Day-to-Day 1-Click Runbook (Once All Tests Pass)
+
+1. **Start Local Hub:** Open `http://127.0.0.1:4900/hub` (your local PC stays silent at `0 MB` GPU VRAM).
+2. **Wake the 96 GB GPU:** Click the **Open Colab Worker** link (`NorthBarn_Ultra_96GB_Worker.ipynb` in `MyDrive/NorthBarn-Cloud-GPU`), choose the **96 GB RTX PRO 6000** runtime, and click **Run all** (all models stay cached on Drive after first run).
+3. **Create Normally in Plain English:** Watch `/hub` flip to **96 GB Cloud Live (Synced)**. Plan stories with `@hydrogen-story`, tweak any beat's **Tool-Mix Pill**, and trigger 3D Forges, Blender 5.2 Stages, 60fps FX, ComfyUI `Wan 2.2` Takes, `SeedVR2 4K` Masters, or 72B Deep Audits — results sync and promote automatically into your project folders.
+4. **Walk Away Safely:** If Colab isn't running, the Hub alerts you within **5 minutes** (`studio#38`). When the queue sits empty for **20 minutes**, Colab cleanly calls `runtime.unassign()` so you never burn idle compute credits.

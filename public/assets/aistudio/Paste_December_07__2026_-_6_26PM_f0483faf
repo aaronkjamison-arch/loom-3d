@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="nbs-csrf" content="">
+  <title>North Barn — Music &amp; Video Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles/film-studio.css">
+  <link rel="stylesheet" href="/styles/studio-hub-extra.css">
+</head>
+<body>
+  <header id="studio-topbar">
+    <div class="topbar-brand-cluster">
+      <button type="button" id="hub-door-toggle-btn" class="secondary-btn">Studio Hub</button>
+      <span id="you-are-here" class="you-are-here-pill">You are here: Stage 1 — World &amp; Song</span>
+    </div>
+
+    <span id="stage-lock-reason" class="visually-hidden">Finish and approve earlier stages in order to unlock this stage.</span>
+
+    <nav id="film-stage-nav" data-stage-nav aria-label="Studio stages">
+      <button type="button" class="stage-pill-btn" data-stage-btn="1" aria-current="step" title="1. Story, Song &amp; Style">1 · Story &amp; Song</button>
+      <button type="button" class="stage-pill-btn" data-stage-btn="2" aria-disabled="true" aria-describedby="stage-lock-reason" title="2. Cast &amp; Prop Reference Sheets">2 · Cast &amp; Props</button>
+      <button type="button" class="stage-pill-btn" data-stage-btn="3" aria-disabled="true" aria-describedby="stage-lock-reason" title="3. 3D Beat Blockout Animation">3 · 3D Beat Blocks</button>
+      <button type="button" class="stage-pill-btn" data-stage-btn="4" aria-disabled="true" aria-describedby="stage-lock-reason" title="4. Paint Frame Guides &amp; Flipbook">4 · Paint Frames</button>
+      <button type="button" class="stage-pill-btn" data-stage-btn="5" aria-disabled="true" aria-describedby="stage-lock-reason" title="5. Render Video Over 3D Blocks">5 · Video Over 3D</button>
+      <button type="button" class="stage-pill-btn" data-stage-btn="6" aria-disabled="true" aria-describedby="stage-lock-reason" title="6. Edit, Color &amp; Sound">6 · Edit &amp; Color</button>
+      <button type="button" class="stage-pill-btn" data-stage-btn="7" aria-disabled="true" aria-describedby="stage-lock-reason" title="7. 4K Master Delivery">7 · 4K Master</button>
+    </nav>
+
+    <div class="topbar-actions-cluster">
+      <button type="button" id="btn-guide-toggle" class="coach-toggle-btn" aria-pressed="true">🎓 Guide: ON</button>
+      <div class="snap-pills-group" role="group" aria-label="Jarvis Chat and Side Dock panels">
+        <button type="button" class="snap-pill-btn snap-jarvis-pill" data-open-snap="jarvis" aria-expanded="false" title="Chat naturally with Jarvis">💬 Jarvis</button>
+        <button type="button" class="snap-pill-btn" data-open-snap="references" aria-expanded="false" title="Open Saved References">Refs</button>
+        <button type="button" class="snap-pill-btn" data-open-snap="research" aria-expanded="false" title="Open Visual Research Finder">Research</button>
+        <button type="button" class="snap-pill-btn" data-open-snap="tools" aria-expanded="false" title="Open Stage Quick-Tools">Tools</button>
+      </div>
+      <button type="button" id="topbar-story-float-btn" class="secondary-btn" aria-pressed="false" title="Pop out and move your World &amp; Story Reader anywhere on screen">📖 Story</button>
+      <button type="button" id="topbar-voice-btn" class="secondary-btn" aria-pressed="false" title="Speak into the active text box or Jarvis Chat (Alt+S)">🎤 Speak</button>
+      <button type="button" id="topbar-delete-btn" class="secondary-btn" title="Delete highlighted text or last word (Shift+Click clears box)">⌫ Delete</button>
+      <button type="button" id="open-flight-recorder-btn" class="secondary-btn flight-recorder-pill" title="Studio Flight Recorder — automatic issue &amp; action log">🔴 Recording</button>
+      <button type="button" id="open-history-btn" class="secondary-btn" title="Why Things Changed">History</button>
+      <button type="button" id="btn-point-edit" class="secondary-btn" aria-pressed="false">✏️ Point &amp; Edit</button>
+      <button type="button" id="btn-fullscreen-toggle" class="secondary-btn" aria-pressed="false">Full Screen</button>
+      <button type="button" id="whats-next-btn" class="primary-btn">Approve Stage 1 →</button>
+    </div>
+  </header>
+
+  <div id="studio-error-banner" role="alert"></div>
+  <div id="studio-status-banner" role="status" aria-live="polite"></div>
+
+  <section id="studio-hub-doorway" aria-labelledby="hub-doorway-heading" hidden>
+    <div class="hub-door-card">
+      <p class="hub-kicker">North Barn Studio Hub</p>
+      <h1 id="hub-doorway-heading">Music &amp; Video Studio</h1>
+      <p class="hub-description">
+        Shape your world concept one calm step at a time, lock one consistent Art Style Pack, save permanent Character, Place, and Prop reference sheets, and guide every musical beat to a finished 4K master.
+      </p>
+      <div class="hub-card-actions">
+        <button type="button" id="open-film-studio-btn" class="primary-btn">Open Music &amp; Video Studio</button>
+        <a id="open-all-studios-hub-link" class="secondary-btn topbar-link-btn" href="/hub">All Studios Directory →</a>
+      </div>
+    </div>
+  </section>
+
+  <div id="studio-workspace" class="workspace-shell" data-snap-open="false">
+    <main id="studio-main">
+      <div id="guided-coach-card" class="guided-coach-card" role="region" aria-label="Step-by-step guided coach">
+        <div class="coach-card-top">
+          <div class="coach-badge-cluster">
+            <span id="guided-step-badge" class="coach-step-badge">Step 1 of 3 · World &amp; Story</span>
+            <div id="guided-step-dots" class="coach-step-dots" aria-hidden="true">
+              <span class="coach-dot" data-active="true"></span>
+              <span class="coach-dot" data-active="false"></span>
+              <span class="coach-dot" data-active="false"></span>
+            </div>
+          </div>
+          <button type="button" id="btn-hide-guide" class="ghost-btn">Hide Guide</button>
+        </div>
+        <p id="stage-plain-guide" class="plain-guide-banner">
+          Discuss your world, characters, and story arc naturally with Jarvis or edit right in the World &amp; Story reader below, then click Save World Concept &amp; Next to load your song.
+        </p>
+      </div>
+
+      <div id="director-mode-bar" class="director-mode-bar">
+        <div class="director-mode-copy">
+          <strong>Director Mode &amp; Jarvis Producer</strong>
+          <span id="director-mode-hint" class="muted-copy">Co-Direct step by step with Jarvis, or run Auto-Finish Full Video anytime (preserves everything you approved).</span>
+        </div>
+        <div class="director-mode-controls">
+          <div class="director-mode-toggle" role="group" aria-label="Director workflow mode">
+            <button type="button" class="chip-btn is-selected" data-director-mode="co_direct" aria-pressed="true">🎬 Co-Direct Step-by-Step</button>
+            <button type="button" class="chip-btn" data-director-mode="one_shot" aria-pressed="false">🚀 One-Shot Auto-Direct</button>
+          </div>
+          <div class="button-row">
+            <button type="button" id="plan-with-jarvis-btn" class="secondary-btn">💬 Plan &amp; Set Stage With Jarvis</button>
+            <button type="button" id="auto-build-project-btn" class="amber-btn">⚡ Auto-Finish Full Video (Stages 1→7)</button>
+          </div>
+        </div>
+        <div id="automation-progress-bar" class="automation-progress-bar" hidden>
+          <span class="live-spinner-ring" aria-hidden="true"></span>
+          <span id="automation-progress-text">Preparing production pipeline...</span>
+        </div>
+      </div>
+
+      <!-- Stage 1: Linear 3-Sub-Step Progression (1. World & Story -> 2. Song & Beats -> 3. Art Style Look) -->
+      <section id="stage-panel-1" class="stage-panel" data-stage-panel="1" aria-labelledby="stage-1-heading">
+        <div class="stage-panel-header">
+          <h1 id="stage-1-heading">Stage 1 — World, Song &amp; Art Style</h1>
+          <span id="stage1-lock-badge" class="stage-status-chip">In Progress</span>
+        </div>
+
+        <div class="s1-stepper" role="group" aria-label="Stage 1 linear steps">
+          <button type="button" class="s1-step-btn" data-s1-step-btn="1" aria-current="step">1. World &amp; Story</button>
+          <button type="button" class="s1-step-btn" data-s1-step-btn="2">2. Song &amp; Beats</button>
+          <button type="button" class="s1-step-btn" data-s1-step-btn="3">3. Art Style Look</button>
+        </div>
+
+        <!-- Sub-Step 1: World & Story (ONLY sub-step visible initially) -->
+        <div class="s1-step-pane" data-s1-step="1">
+          <article class="studio-card" aria-labelledby="project-card-heading">
+            <div class="s1-project-bar">
+              <div class="field-stack project-picker-col">
+                <label for="project-select">Saved Projects</label>
+                <select id="project-select"></select>
+              </div>
+              <details id="new-project-disclosure" class="compact-disclosure">
+                <summary>Or Start / Load Another Project</summary>
+                <form id="new-project-form" class="field-stack">
+                  <div class="field-stack">
+                    <label for="new-project-title">New Project Title</label>
+                    <input id="new-project-title" name="title" type="text" data-ai-field="new_project_title" required placeholder="New music video title...">
+                  </div>
+                  <div class="field-stack">
+                    <label for="new-project-story">Opening Story Summary</label>
+                    <textarea id="new-project-story" name="storySummary" data-ai-field="new_project_story" rows="2" placeholder="Two travellers part beneath falling starlight and reunite across calm twilight water."></textarea>
+                  </div>
+                  <div class="button-row">
+                    <button type="submit" id="create-project-btn" class="secondary-btn">Create New Project</button>
+                  </div>
+                </form>
+              </details>
+            </div>
+
+            <div class="stage-panel-header">
+              <h2 id="project-card-heading">World &amp; Story Concept</h2>
+              <div class="button-row">
+                <button type="button" id="btn-popout-story" class="secondary-btn" aria-pressed="false">⤢ Pop Out &amp; Move Reader</button>
+              </div>
+            </div>
+
+            <form id="current-project-story-form" class="field-stack">
+              <div class="field-stack">
+                <label for="project-title-input">Project Title</label>
+                <input id="project-title-input" name="title" type="text" data-ai-field="project_title" required placeholder="Sister's Video — Where Starlight Falls">
+              </div>
+              <div class="field-stack">
+                <label for="project-story-input">World &amp; Story Concept</label>
+                <textarea id="project-story-input" class="story-bible-textarea" name="storySummary" data-ai-field="story_summary" rows="12" placeholder="Talk with Jarvis or write your world rules, characters, locations, props, and story arc here."></textarea>
+              </div>
+              <div class="button-row s1-step-actions">
+                <button type="submit" id="save-story-btn" class="primary-btn">Save World Concept &amp; Next: Song →</button>
+                <button type="button" class="secondary-btn" data-s1-goto="2">Skip to Song &amp; Beats →</button>
+              </div>
+            </form>
+
+            <section id="story-diagram-section" class="story-diagram-section" aria-labelledby="story-diagram-heading">
+              <div class="stage-panel-header">
+                <div>
+                  <h3 id="story-diagram-heading">Step 1 Master Written Story Diagram</h3>
+                  <p class="muted-copy">Fact-check and connect every scene beat on paper first before painting any images.</p>
+                </div>
+                <span id="story-diagram-status-chip" class="stage-status-chip">Not Checked Yet</span>
+              </div>
+              <div class="button-row story-diagram-toolbar">
+                <button type="button" id="btn-generate-story-diagram" class="amber-btn">📋 Build &amp; Fact-Check Story Diagram</button>
+                <button type="button" id="btn-recheck-story-diagram" class="secondary-btn" hidden>🔍 Re-Check Continuity</button>
+                <button type="button" id="btn-stop-story-diagram" class="danger-stop-btn" hidden title="Stop Continuity Check immediately (Esc)">⏹ Stop</button>
+                <button type="button" id="btn-lock-story-diagram" class="primary-btn" hidden>🔒 Lock Story Diagram &amp; Next: Song →</button>
+              </div>
+              <div id="story-diagram-progress" class="live-work-banner" hidden aria-live="polite">
+                <div class="live-work-top">
+                  <div class="live-work-title">
+                    <span class="live-spinner-ring" aria-hidden="true"></span>
+                    <strong id="story-diagram-progress-label">Pass 1 of 2 · Checking story diagram...</strong>
+                  </div>
+                  <div class="live-work-meta">
+                    <span id="story-diagram-heartbeat-pill" class="heartbeat-pill" data-health="ok">● Server active · 0s</span>
+                    <button type="button" id="btn-retry-story-diagram" class="ghost-btn" hidden>↻ Stop &amp; Retry</button>
+                  </div>
+                </div>
+                <div class="live-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <div id="story-diagram-progress-fill" class="live-progress-fill" style="width: 12%;"></div>
+                </div>
+                <p id="story-diagram-progress-sub" class="small-label">Live heartbeats arrive every few seconds — if connectivity pauses you can Stop &amp; Retry anytime.</p>
+              </div>
+              <div id="story-critic-summary" class="story-critic-summary" hidden></div>
+              <details id="story-thought-tuner-drawer" class="compact-disclosure">
+                <summary id="story-thought-tuner-summary">Story Thought Stream &amp; Tuner (@hydrogen-story)</summary>
+                <div class="advanced-inner field-stack">
+                  <div class="story-diagram-toolbar">
+                    <div class="button-row" role="group" aria-label="Thought stream reasoning tier">
+                      <button id="btn-thought-tier-high" class="ghost-btn" type="button" aria-pressed="true">High Tier</button>
+                      <button id="btn-thought-tier-xhigh" class="ghost-btn" type="button" aria-pressed="false">XHigh Tier</button>
+                    </div>
+                    <span id="thought-tuner-status-chip" class="stage-status-chip">Idle</span>
+                  </div>
+                  <div class="field-stack">
+                    <label for="thought-tuner-prompt-input">Story Thought Seed / Direction (optional override)</label>
+                    <textarea id="thought-tuner-prompt-input" rows="2" placeholder="Optional custom seed or scene direction for @hydrogen-story (uses project story above when blank)..."></textarea>
+                  </div>
+                  <div class="button-row">
+                    <button id="btn-generate-thoughts" class="primary-btn" type="button">Generate Story Thoughts</button>
+                    <button id="btn-tune-thoughts" class="secondary-btn" type="button" disabled>Tune Thoughts</button>
+                    <button id="btn-compile-thoughts" class="amber-btn" type="button" disabled>Compile to Beats</button>
+                    <button id="btn-stop-thoughts" class="danger-stop-btn" type="button" hidden>Stop (Esc)</button>
+                  </div>
+                  <div id="thought-tuner-progress" class="live-work-banner" hidden role="status" aria-live="polite">
+                    <div class="live-work-top">
+                      <div class="live-work-title">
+                        <span class="live-spinner-ring" aria-hidden="true"></span>
+                        <span id="thought-tuner-progress-label">Streaming story thoughts...</span>
+                      </div>
+                      <div class="live-work-meta">
+                        <span id="thought-tuner-progress-timer" class="heartbeat-pill" data-health="ok">0s</span>
+                      </div>
+                    </div>
+                    <div class="live-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                      <div id="thought-tuner-progress-fill" class="live-progress-fill is-indeterminate"></div>
+                    </div>
+                    <p id="thought-tuner-progress-sub" class="small-label">Live reasoning updates arrive below — click Stop or press Esc anytime to abort.</p>
+                  </div>
+                  <div id="thought-tuner-error" class="flight-event-row level-error event-log-error" hidden role="alert" aria-live="assertive"></div>
+                  <div id="thought-throwaway-box" class="beat-bridge-callout" hidden>
+                    <div class="beat-bridge-callout-title">FIRST-TROPE THROWAWAY (Discarded Cliche)</div>
+                    <p id="thought-throwaway-text" class="beat-action-copy"></p>
+                  </div>
+                  <div id="thought-hints-box" class="ref-callout" hidden></div>
+                  <div id="thought-tuner-list" class="field-stack" aria-live="polite">
+                    <p class="muted-copy">Click <strong>Generate Story Thoughts</strong> to draft raw beats, discard the first cliché, and Keep, Steer, or Cut ideas before compiling.</p>
+                  </div>
+                  <div class="field-stack">
+                    <label for="thought-tuner-steering-input">Overall Steering Direction (for Tune Thoughts)</label>
+                    <textarea id="thought-tuner-steering-input" rows="2" placeholder="Optional steering note to sharpen pacing, emotional subtext, or visual texture across kept thoughts..."></textarea>
+                  </div>
+                </div>
+              </details>
+              <div id="story-diagram-cards" class="story-diagram-cards" aria-live="polite">
+                <p class="muted-copy">Click <strong>Build &amp; Fact-Check Story Diagram</strong> above to turn your concept into beat-by-beat scenes with automatic continuity checks.</p>
+              </div>
+            </section>
+
+            <details class="compact-disclosure mood-optional-disclosure">
+              <summary>Optional Starter Mood Seeds</summary>
+              <div class="mood-section">
+                <div class="stage-panel-header">
+                  <h3>Choose an Opening Atmosphere Seed</h3>
+                  <span class="small-label">Click any visual mood tile to seed your story draft</span>
+                </div>
+                <div class="mood-tiles-grid" role="group" aria-label="Visual world mood presets">
+                  <button type="button" class="mood-tile-btn" data-mood-preset="starlit-harbour" aria-pressed="false">
+                    <svg class="mood-tile-svg" viewBox="0 0 280 116" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="moodGradHarbour" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#090D1A" />
+                          <stop offset="58%" stop-color="#172442" />
+                          <stop offset="100%" stop-color="#0E1526" />
+                        </linearGradient>
+                        <radialGradient id="lanternGlow" cx="72%" cy="62%" r="32%">
+                          <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.95" />
+                          <stop offset="45%" stop-color="#F59E0B" stop-opacity="0.38" />
+                          <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+                        </radialGradient>
+                      </defs>
+                      <rect width="280" height="116" rx="8" fill="url(#moodGradHarbour)" />
+                      <circle cx="38" cy="22" r="1.4" fill="#F4F4F5" opacity="0.9" />
+                      <circle cx="86" cy="16" r="1.1" fill="#38BDF8" opacity="0.85" />
+                      <circle cx="144" cy="26" r="1.6" fill="#F4F4F5" opacity="0.95" />
+                      <circle cx="222" cy="19" r="1.3" fill="#FDE68A" opacity="0.9" />
+                      <path d="M126 12 L152 28" stroke="#FDE68A" stroke-width="1.2" stroke-linecap="round" opacity="0.75" />
+                      <polygon points="0,78 24,42 46,78" fill="#0B1120" />
+                      <polygon points="28,78 56,34 84,78" fill="#0F172A" />
+                      <polygon points="66,78 92,46 118,78" fill="#0B1120" />
+                      <rect x="0" y="76" width="280" height="40" fill="#0A101D" />
+                      <rect x="96" y="72" width="118" height="5" rx="2" fill="#1E293B" />
+                      <line x1="112" y1="77" x2="112" y2="96" stroke="#1E293B" stroke-width="3" />
+                      <line x1="154" y1="77" x2="154" y2="96" stroke="#1E293B" stroke-width="3" />
+                      <line x1="198" y1="77" x2="198" y2="98" stroke="#1E293B" stroke-width="3" />
+                      <circle cx="202" cy="68" r="28" fill="url(#lanternGlow)" />
+                      <circle cx="202" cy="68" r="4" fill="#FDE68A" />
+                      <ellipse cx="202" cy="92" rx="22" ry="3" fill="#F59E0B" opacity="0.45" />
+                      <ellipse cx="202" cy="101" rx="14" ry="2" fill="#FBBF24" opacity="0.3" />
+                    </svg>
+                    <strong>Starlit Forest &amp; Harbour</strong>
+                    <span>Pine silhouettes, weathered wooden pier &amp; warm amber lantern glow</span>
+                  </button>
+
+                  <button type="button" class="mood-tile-btn" data-mood-preset="moonlit-sea" aria-pressed="false">
+                    <svg class="mood-tile-svg" viewBox="0 0 280 116" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="moodGradSea" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#07111E" />
+                          <stop offset="55%" stop-color="#0F2942" />
+                          <stop offset="100%" stop-color="#091524" />
+                        </linearGradient>
+                        <radialGradient id="moonHalo" cx="50%" cy="34%" r="36%">
+                          <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.95" />
+                          <stop offset="40%" stop-color="#38BDF8" stop-opacity="0.32" />
+                          <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
+                        </radialGradient>
+                      </defs>
+                      <rect width="280" height="116" rx="8" fill="url(#moodGradSea)" />
+                      <circle cx="140" cy="38" r="36" fill="url(#moonHalo)" />
+                      <circle cx="140" cy="38" r="11" fill="#E0F2FE" />
+                      <path d="M0 68 Q70 58 140 66 T280 64 L280 80 L0 80 Z" fill="#38BDF8" opacity="0.12" />
+                      <rect x="0" y="74" width="280" height="42" fill="#081423" />
+                      <polygon points="178,74 192,46 202,74" fill="#E2E8F0" opacity="0.85" />
+                      <polygon points="172,74 210,74 204,80 176,80" fill="#1E293B" />
+                      <ellipse cx="140" cy="84" rx="34" ry="2.5" fill="#7DD3FC" opacity="0.45" />
+                      <ellipse cx="140" cy="93" rx="24" ry="2" fill="#38BDF8" opacity="0.32" />
+                      <ellipse cx="140" cy="102" rx="15" ry="1.6" fill="#E0F2FE" opacity="0.25" />
+                    </svg>
+                    <strong>Moonlit Mist &amp; Sea</strong>
+                    <span>Silver horizon mist, distant white sails &amp; cool cyan moon reflections</span>
+                  </button>
+
+                  <button type="button" class="mood-tile-btn" data-mood-preset="dusk-ridge" aria-pressed="false">
+                    <svg class="mood-tile-svg" viewBox="0 0 280 116" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="moodGradDusk" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#140E24" />
+                          <stop offset="52%" stop-color="#4A2535" />
+                          <stop offset="82%" stop-color="#B45309" />
+                          <stop offset="100%" stop-color="#18121B" />
+                        </linearGradient>
+                      </defs>
+                      <rect width="280" height="116" rx="8" fill="url(#moodGradDusk)" />
+                      <circle cx="196" cy="58" r="18" fill="#FBBF24" opacity="0.72" />
+                      <polygon points="0,92 58,52 122,82 188,48 252,76 280,64 280,116 0,116" fill="#1C1524" />
+                      <polygon points="0,116 0,84 88,68 164,88 236,72 280,82 280,116" fill="#0D0B12" />
+                      <circle cx="104" cy="65" r="2.6" fill="#FDE68A" />
+                      <rect x="102.5" y="68" width="3" height="8" rx="1" fill="#F4F4F5" />
+                      <circle cx="114" cy="66" r="2.4" fill="#F4F4F5" />
+                      <rect x="112.6" y="69" width="2.8" height="7.5" rx="1" fill="#F4F4F5" />
+                    </svg>
+                    <strong>Dusk Ridge &amp; Golden Sky</strong>
+                    <span>Warm sunset ridge silhouettes, violet twilight clouds &amp; highland trail</span>
+                  </button>
+                </div>
+              </div>
+            </details>
+          </article>
+        </div>
+
+        <!-- Sub-Step 2: Song & Beats (hidden initially until linear progression) -->
+        <div class="s1-step-pane" data-s1-step="2" hidden>
+          <article class="studio-card" aria-labelledby="song-card-heading">
+            <div class="stage-panel-header">
+              <h2 id="song-card-heading">Step 2 — Load Your Song &amp; Musical Beat Grid</h2>
+              <span class="small-label">Every camera cut snaps cleanly to real song beats</span>
+            </div>
+            <p id="song-meta-readout" class="muted-copy">No song loaded yet. Load Sister's song in one click or drop your own audio file below.</p>
+
+            <div id="song-drop-card" class="song-drop-card">
+              <div class="button-row">
+                <button type="button" id="load-sisters-song-btn" class="amber-btn">Load Sister's Song — Where Starlight Falls</button>
+                <label for="song-file-input" class="file-upload-pill">
+                  <span>Or Choose Audio File (MP3, WAV, FLAC, OGG, M4A)</span>
+                  <input id="song-file-input" type="file" accept="audio/*">
+                </label>
+              </div>
+              <audio id="project-audio-player" controls preload="metadata"></audio>
+              <details data-advanced class="compact-disclosure">
+                <summary>Load Large or Long Local Audio File Path (2+ Hour Films)</summary>
+                <div class="field-stack">
+                  <label for="local-song-path-input">Full Local Audio File Path on Disk</label>
+                  <div class="button-row">
+                    <input id="local-song-path-input" type="text" data-ai-field="local_song_path" placeholder="C:\Users\aaron\Music\feature-score.wav">
+                    <button type="button" id="btn-load-local-song-path" class="secondary-btn">Load Local Audio File</button>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <div class="tea-ride-stage-box" id="tea-ride-stage-card" aria-labelledby="tea-ride-stage-heading">
+              <div class="stage-panel-header">
+                <div>
+                  <h3 id="tea-ride-stage-heading">Tea Ride 4-Stem Visual Music Map</h3>
+                  <p id="tea-ride-stage-summary" class="muted-copy">Unmix real Drums, Bass, Melodics, and Vocals tracks with a 300–500 ms pre-beat visual wind-up map.</p>
+                </div>
+                <span id="tea-ride-status-pill" class="stage-status-chip">Load Song First</span>
+              </div>
+
+              <div class="button-row tea-ride-toolbar">
+                <button type="button" id="btn-extract-stems" class="amber-btn">Unmix 4 Stems &amp; Visual Map</button>
+                <button type="button" id="btn-play-stems" class="secondary-btn" aria-pressed="false" disabled>▶ Play 4-Stem Mix</button>
+                <div class="tea-solo-group" role="group" aria-label="Solo musical stem lane">
+                  <button type="button" class="ghost-btn" data-stem-solo="all" aria-pressed="true">All 4</button>
+                  <button type="button" class="ghost-btn" data-stem-solo="drums" aria-pressed="false">Drums</button>
+                  <button type="button" class="ghost-btn" data-stem-solo="bass" aria-pressed="false">Bass</button>
+                  <button type="button" class="ghost-btn" data-stem-solo="melodics" aria-pressed="false">Melodics</button>
+                  <button type="button" class="ghost-btn" data-stem-solo="vocals" aria-pressed="false">Vocals</button>
+                </div>
+              </div>
+              <div id="tea-ride-unmix-progress" class="live-work-banner" hidden aria-live="polite">
+                <div class="live-work-top">
+                  <div class="live-work-title">
+                    <span class="live-spinner-ring" aria-hidden="true"></span>
+                    <strong id="tea-ride-unmix-label">Separating 4 lossless stems &amp; counting triggers...</strong>
+                  </div>
+                  <span id="tea-ride-unmix-timer" class="heartbeat-pill" data-health="ok">● Active · 0s</span>
+                </div>
+                <div class="live-progress-track">
+                  <div class="live-progress-fill is-indeterminate"></div>
+                </div>
+              </div>
+
+              <section class="tea-connections-section" aria-labelledby="tea-connections-heading">
+                <div class="tea-connections-header">
+                  <div>
+                    <h4 id="tea-connections-heading">Locked Beat &amp; Stem Connections (What Drives What)</h4>
+                    <p class="small-label">Lock as many visual, camera, weather, prop &amp; acting moves as you want across 10 real musical triggers — watch each wire flash live during playback.</p>
+                  </div>
+                  <span id="tea-locks-count-badge" class="stage-status-chip">6 Active Locks</span>
+                </div>
+                <div class="button-row tea-lock-presets">
+                  <span class="small-label">Quick Packs:</span>
+                  <button type="button" class="chip-btn" data-tea-preset="mythic_action">⚔ Mythic Action</button>
+                  <button type="button" class="chip-btn" data-tea-preset="starlit_calm">🌊 Starlit Calm</button>
+                  <button type="button" class="chip-btn" data-tea-preset="beat_cut_cinema">🎬 Beat-Cut Cinema</button>
+                </div>
+                <div id="tea-connections-board" class="tea-connections-board" aria-live="polite"></div>
+                <div id="tea-add-lock-form" class="tea-add-lock-grid" aria-label="Add new beat connection lock">
+                  <label class="field-stack">
+                    <span class="small-label">1. When Music Does This</span>
+                    <select id="tea-lock-trigger-select">
+                      <optgroup label="Drums">
+                        <option value="drums:kick">Drums · Kick Drum Thump</option>
+                        <option value="drums:snare">Drums · Snare Hit Crack</option>
+                        <option value="drums:hat">Drums · High Cymbal Shimmer</option>
+                        <option value="drums:peak">Drums · Big Beat Peak Drop</option>
+                      </optgroup>
+                      <optgroup label="Bass">
+                        <option value="bass:sub_swell">Bass · Deep Sustained Swell</option>
+                        <option value="bass:pulse">Bass · Rhythmic Bass Pulse</option>
+                      </optgroup>
+                      <optgroup label="Melodics">
+                        <option value="melodics:high_shimmer">Melodics · High Starlight Notes</option>
+                        <option value="melodics:chord_swell">Melodics · Warm Chord Rise</option>
+                      </optgroup>
+                      <optgroup label="Vocals">
+                        <option value="vocals:phrase_entry">Vocals · Voice Line Wind-Up</option>
+                        <option value="vocals:pitch_rise">Vocals · High Emotional Surge</option>
+                      </optgroup>
+                    </select>
+                  </label>
+                  <label class="field-stack">
+                    <span class="small-label">2. Lock Visual or Camera Action</span>
+                    <select id="tea-lock-target-select">
+                      <option value="Hard Beat Camera Cut">Hard Beat Camera Cut</option>
+                      <option value="Slow Camera Push-In">Slow Camera Push-In</option>
+                      <option value="Camera Impact Pulse">Camera Impact Pulse</option>
+                      <option value="Cloak, Hair & Banner Wind">Cloak, Hair &amp; Banner Wind</option>
+                      <option value="Water Ripples & Reflections">Water Ripples &amp; Reflections</option>
+                      <option value="Lantern, Torch & Starlight Glow">Lantern, Torch &amp; Starlight Glow</option>
+                      <option value="Ember & Weapon Sparks">Ember &amp; Weapon Sparks</option>
+                      <option value="Sky, Clouds & Mist Surge">Sky, Clouds &amp; Mist Surge</option>
+                      <option value="Character Stride & Riding Beat">Character Stride &amp; Riding Beat</option>
+                      <option value="Silent Emotional Gaze Shift">Silent Emotional Gaze Shift</option>
+                      <option value="Prop or Shield Accent">Prop or Shield Accent</option>
+                      <option value="__custom__">Custom Visual Action...</option>
+                    </select>
+                  </label>
+                  <label class="field-stack">
+                    <span class="small-label">3. Specific Detail (Optional)</span>
+                    <input id="tea-lock-detail-input" type="text" data-ai-field="tea_lock_detail" placeholder="e.g. Éowyn lantern flare or pond ripple">
+                  </label>
+                  <label class="field-stack">
+                    <span class="small-label">4. Applies To</span>
+                    <select id="tea-lock-scope-select">
+                      <option value="all">Whole Song (Every Scene)</option>
+                    </select>
+                  </label>
+                  <label class="field-stack">
+                    <span class="small-label">5. Strength</span>
+                    <select id="tea-lock-intensity-select">
+                      <option value="subtle">Subtle</option>
+                      <option value="balanced" selected>Balanced</option>
+                      <option value="strong">Strong</option>
+                    </select>
+                  </label>
+                  <div class="field-stack tea-add-lock-action">
+                    <span class="small-label">&nbsp;</span>
+                    <button type="button" id="btn-add-tea-lock" class="amber-btn">+ Lock Connection</button>
+                  </div>
+                </div>
+              </section>
+
+              <details class="compact-disclosure">
+                <summary>4-Stem Quick Lane Defaults (Legacy Presets)</summary>
+                <div class="tea-motion-grid" aria-label="Stem-to-Motion Mapping and Acting Rules">
+                  <label class="field-stack">
+                    <span class="small-label">Drums Drive</span>
+                    <select id="tea-map-drums">
+                      <option value="impact">Impacts &amp; Sparks</option>
+                      <option value="camera_pulse">Camera Pulse &amp; Cuts</option>
+                      <option value="none">Keep Steady</option>
+                    </select>
+                  </label>
+                  <label class="field-stack">
+                    <span class="small-label">Bass Drives</span>
+                    <select id="tea-map-bass">
+                      <option value="cloak_wind">Cloak, Wind &amp; Swell</option>
+                      <option value="water">Water Ripples</option>
+                      <option value="none">Keep Steady</option>
+                    </select>
+                  </label>
+                  <label class="field-stack">
+                    <span class="small-label">Melodics Drive</span>
+                    <select id="tea-map-melodics">
+                      <option value="glow">Lantern Glow &amp; Skies</option>
+                      <option value="camera_glide">Camera Glide Speed</option>
+                      <option value="none">Keep Steady</option>
+                    </select>
+                  </label>
+                  <label class="field-stack">
+                    <span class="small-label">Vocals Drive</span>
+                    <select id="tea-map-vocals">
+                      <option value="silent_emotion">Silent Emotion (Closed Lips)</option>
+                      <option value="head_turn">Subtle Gaze &amp; Turns</option>
+                      <option value="none">Keep Steady</option>
+                    </select>
+                  </label>
+                </div>
+              </details>
+              <div class="button-row">
+                <label class="checkbox-pill">
+                  <input id="tea-silent-acting-toggle" type="checkbox" checked>
+                  <span>Silent Acting (No Singing)</span>
+                </label>
+                <button type="button" id="btn-apply-tea-motion-map" class="secondary-btn">Save Motion &amp; Acting Rules</button>
+              </div>
+
+              <div class="tea-highway-wrap">
+                <canvas id="tea-ride-highway-canvas" class="tea-highway-canvas" width="840" height="176" aria-label="4-lane musical stem and look-ahead cue map. Click anywhere along the timeline to jump song playback."></canvas>
+                <div id="tea-ride-live-readout" class="small-label">Click Unmix 4 Stems &amp; Visual Map above after loading your song to see and solo every instrument lane.</div>
+              </div>
+            </div>
+
+            <div class="beat-strip-wrap">
+              <span class="small-label">Musical Beat Waveform (click any glowing beat bar to jump song playback)</span>
+              <div id="song-beat-strip" class="beat-strip" role="list" aria-label="Musical beat markers"></div>
+            </div>
+
+            <div class="button-row s1-nav-footer">
+              <button type="button" class="secondary-btn" data-s1-goto="1">← Back to World</button>
+              <button type="button" class="primary-btn" data-s1-goto="3">Next: Pick Art Style Look →</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Sub-Step 3: Art Style Look (hidden initially until linear progression) -->
+        <div class="s1-step-pane" data-s1-step="3" hidden>
+          <article class="studio-card" aria-labelledby="style-pack-heading">
+            <div class="stage-panel-header">
+              <h2 id="style-pack-heading">Step 3 — Lock One Art Style Look</h2>
+              <span id="locked-style-readout" class="stage-status-chip">No Style Pack Locked Yet</span>
+            </div>
+            <p class="muted-copy">Lock one visual style card so every character turnaround, harbour setting, and rendered camera shot shares the exact same brushwork and lighting — or generate your own custom style below.</p>
+
+            <section id="custom-style-creator" class="custom-style-creator" aria-labelledby="custom-style-heading">
+              <div class="stage-panel-header">
+                <h3 id="custom-style-heading">✨ Create Your Own Art Style</h3>
+                <span class="small-label">Not limited to the built-in presets</span>
+              </div>
+              <div class="custom-style-fields">
+                <div class="field-stack">
+                  <label for="custom-style-title-input">Style Name (Optional — Jarvis Can Name It)</label>
+                  <input id="custom-style-title-input" type="text" data-ai-field="custom_style_title" placeholder="e.g. Gilded Woodcut Twilight or Velvet Noir Gouache">
+                </div>
+                <div class="field-stack">
+                  <label for="custom-style-prompt-input">Describe Medium, Brushwork, Lighting &amp; Texture</label>
+                  <textarea id="custom-style-prompt-input" rows="2" data-ai-field="custom_style_prompt" placeholder="e.g. Hand-carved woodcut prints washed with molten gold leaf, deep indigo night ink, and gentle lantern halation."></textarea>
+                </div>
+              </div>
+              <div class="custom-style-presets" role="group" aria-label="Custom style starter ideas">
+                <button type="button" class="chip-btn" data-custom-style-preset="Gilded Woodcut & Starlight Leaf|Hand-carved woodblock lines gilded in molten gold leaf with deep twilight ultramarine sky and ember glow">🪵 Gilded Woodcut</button>
+                <button type="button" class="chip-btn" data-custom-style-preset="Tactile Stop-Motion Felt & Clay|Handcrafted wool felt and polymer clay diorama, warm miniature studio practical lamps, shallow depth focus">🧶 Stop-Motion Diorama</button>
+                <button type="button" class="chip-btn" data-custom-style-preset="Nordic Charcoal & Silver Wash|Expressive charcoal grain on toned parchment with misty silver highlights and soft amber torchlight">🖋 Nordic Charcoal</button>
+                <button type="button" class="chip-btn" data-custom-style-preset="Luminous 1980s Pastel Fantasy|Rich airbrushed dark fantasy book cover painting, pearl starlight halos and velvet shadows">✨ 80s Dark Fantasy</button>
+              </div>
+              <div class="button-row">
+                <button type="button" id="generate-custom-style-btn" class="primary-btn">🎨 Generate Style Sample</button>
+                <button type="button" id="generate-and-lock-style-btn" class="amber-btn">⚡ Generate &amp; Lock Style</button>
+              </div>
+            </section>
+
+            <div id="style-pack-grid" class="style-pack-grid" role="list" aria-label="Available Art Style Packs"></div>
+
+            <div class="button-row s1-nav-footer">
+              <button type="button" class="secondary-btn" data-s1-goto="2">← Back to Song</button>
+              <button type="button" class="primary-btn" data-approve-stage-btn="1">Approve Stage 1 &amp; Continue →</button>
+            </div>
+          </article>
+
+          <details id="stage1-advanced-details" data-advanced class="advanced-disclosure">
+            <summary>Advanced Settings</summary>
+            <div class="advanced-inner">
+              <div class="studio-card">
+                <h3>Raw Style Pack Diagnostics</h3>
+                <p class="muted-copy">Technical model file names, default strength values, and SHA-256 verification hashes for advanced troubleshooting.</p>
+                <div id="advanced-style-diagnostics" class="mono-list"></div>
+              </div>
+              <div class="studio-card">
+                <div class="stage-panel-header">
+                  <h3>29-Check Studio Verification Scoreboard</h3>
+                  <div class="button-row">
+                    <button type="button" id="refresh-done-gate-btn" class="secondary-btn">Refresh 29 Checks</button>
+                    <button type="button" id="verify-say-done-btn" class="secondary-btn">Check Final Completion Gate</button>
+                  </div>
+                </div>
+                <p id="done-gate-summary" class="muted-copy">Loading live verification status...</p>
+                <div id="done-gate-scoreboard" class="scoreboard-list"></div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Stage 2: Cast & Props -->
+      <section id="stage-panel-2" class="stage-panel" data-stage-panel="2" aria-labelledby="stage-2-heading" hidden>
+        <div class="stage-panel-header">
+          <h1 id="stage-2-heading">Stage 2 — Cast &amp; Props</h1>
+          <span id="stage2-lock-badge" class="stage-status-chip">Locked Until Stage 1 Approved</span>
+        </div>
+
+        <article class="studio-card" aria-labelledby="stage2-galleries-heading">
+          <div class="stage-panel-header">
+            <h2 id="stage2-galleries-heading">Browse Free Style &amp; Scene Galleries</h2>
+            <span class="small-label">Right-click Copy Image in any gallery, then press Ctrl+V below</span>
+          </div>
+          <p class="muted-copy">Explore free film stills, animated frames, photography, and illustrated style references in a new tab, then paste or drop your chosen frame straight into your local reference vault.</p>
+          <div class="gallery-bento-grid">
+            <a class="gallery-link-card" href="https://film-grab.com/" target="_blank" rel="noopener noreferrer">
+              <strong>Film-Grab</strong>
+              <span>Cinema lighting &amp; shot composition stills</span>
+            </a>
+            <a class="gallery-link-card" href="https://animationscreencaps.com/" target="_blank" rel="noopener noreferrer">
+              <strong>Animation Screencaps</strong>
+              <span>Illustrated &amp; animated feature frames</span>
+            </a>
+            <a class="gallery-link-card" href="https://unsplash.com/" target="_blank" rel="noopener noreferrer">
+              <strong>Unsplash</strong>
+              <span>High-resolution atmosphere &amp; location photos</span>
+            </a>
+            <a class="gallery-link-card" href="https://www.pexels.com/" target="_blank" rel="noopener noreferrer">
+              <strong>Pexels</strong>
+              <span>Free reference photography &amp; lighting moods</span>
+            </a>
+            <a class="gallery-link-card" href="https://civitai.com/images" target="_blank" rel="noopener noreferrer">
+              <strong>Civitai Style Images</strong>
+              <span>Character sheets, props &amp; painterly styles</span>
+            </a>
+          </div>
+        </article>
+
+        <article class="studio-card producer-bar-card" aria-labelledby="stage2-producer-heading">
+          <div class="stage-panel-header">
+            <div>
+              <h2 id="stage2-producer-heading">Let Jarvis Paint Your Character Turnarounds, Areas &amp; Props</h2>
+              <p class="muted-copy">Type a character, area, or prop name below and click Generate Multi-Angle Sheet Suite, ask Jarvis in chat (e.g. &ldquo;Create Éowyn&rdquo;), or auto-build your entire cast &amp; locations at once.</p>
+            </div>
+            <div class="button-row">
+              <button type="button" id="auto-populate-entities-btn" class="amber-btn">✨ Auto-Create All Characters, Areas &amp; Props</button>
+              <button type="button" id="co-direct-entities-btn" class="secondary-btn">💬 Co-Direct Sheets in Jarvis Chat</button>
+            </div>
+          </div>
+        </article>
+
+        <div class="cards-two-col">
+          <article class="studio-card" aria-labelledby="entity-form-heading">
+            <h2 id="entity-form-heading">Add Character, Place, or Prop Reference Sheet</h2>
+            <form id="entity-upload-form" class="field-stack">
+              <div class="field-stack">
+                <label for="entity-kind-select">Reference Type</label>
+                <select id="entity-kind-select" name="kind">
+                  <option value="character">Character</option>
+                  <option value="place">Place</option>
+                  <option value="prop">Prop</option>
+                </select>
+              </div>
+              <div class="field-stack">
+                <label for="entity-name-input">Name</label>
+                <input id="entity-name-input" name="name" type="text" data-ai-field="entity_name" required placeholder="Lead Vocalist, Twilight Pier, or Silver Lantern">
+              </div>
+              <div class="field-stack">
+                <label for="entity-angle-input">Angle or Sheet View</label>
+                <input id="entity-angle-input" name="angleLabel" type="text" data-ai-field="entity_angle" value="Front">
+                <div class="angle-preset-row" role="group" aria-label="Angle presets">
+                  <button type="button" class="secondary-btn angle-preset-btn" data-angle-preset="Front" aria-pressed="true">Front</button>
+                  <button type="button" class="secondary-btn angle-preset-btn" data-angle-preset="Side" aria-pressed="false">Side</button>
+                  <button type="button" class="secondary-btn angle-preset-btn" data-angle-preset="Back" aria-pressed="false">Back</button>
+                  <button type="button" class="secondary-btn angle-preset-btn" data-angle-preset="Close-Up" aria-pressed="false">Close-Up</button>
+                  <button type="button" class="secondary-btn angle-preset-btn" data-angle-preset="Wide" aria-pressed="false">Wide</button>
+                  <button type="button" class="secondary-btn angle-preset-btn" data-angle-preset="Reverse Angle" aria-pressed="false">Reverse Angle</button>
+                </div>
+              </div>
+              <div class="field-stack">
+                <label for="entity-description-input">Visual Continuity Notes</label>
+                <input id="entity-description-input" name="description" type="text" data-ai-field="entity_description" placeholder="Key colors, outfit silhouette, lighting details">
+              </div>
+              <div class="field-stack">
+                <label for="entity-file-input">Paste (Ctrl+V), Drag-and-Drop, or Choose Image (PNG, JPEG, WEBP)</label>
+                <div id="entity-dropzone" class="reference-dropzone" tabindex="0" aria-label="Paste with Ctrl+V or drop a reference image here">
+                  <strong>Paste Image (Ctrl+V) or Drag &amp; Drop Picture Here</strong>
+                  <span class="muted-copy">Copy any image from your browser and press Ctrl+V, drag a file into this box, or choose from disk below.</span>
+                  <input id="entity-file-input" name="imageFile" type="file" accept="image/png,image/jpeg,image/webp">
+                  <div id="entity-preview-wrap" class="entity-paste-preview" hidden>
+                    <img id="entity-preview-img" alt="Selected reference preview">
+                    <span id="entity-dropzone-status" class="small-label"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="field-stack">
+                <label for="entity-reason-input">Why Keep This Consistent</label>
+                <input id="entity-reason-input" name="reasonWhy" type="text" data-ai-field="entity_reason" placeholder="Keep this visual design identical across every shot.">
+              </div>
+              <details class="compact-disclosure">
+                <summary>Optional Source URL &amp; License Credit</summary>
+                <div class="field-stack provenance-fields">
+                  <div class="field-stack">
+                    <label for="entity-source-url-input">Source URL (Optional)</label>
+                    <input id="entity-source-url-input" name="sourceUrl" type="text" data-ai-field="entity_source_url" placeholder="https://unsplash.com/photos/...">
+                  </div>
+                  <div class="field-stack">
+                    <label for="entity-license-input">License / Credit Note (Optional)</label>
+                    <input id="entity-license-input" name="licenseNote" type="text" data-ai-field="entity_license" placeholder="Unsplash Free License or Original Studio Sheet">
+                  </div>
+                </div>
+              </details>
+              <div class="button-row">
+                <button type="button" id="generate-entity-suite-btn" class="amber-btn">✨ Generate Multi-Angle Sheet Suite With Jarvis</button>
+                <button type="submit" id="save-entity-btn" class="primary-btn">Save Reference Sheet</button>
+                <button type="button" class="secondary-btn" data-approve-stage-btn="2">Approve Stage 2 &amp; Continue →</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="studio-card" aria-labelledby="stage2-saved-heading">
+            <h2 id="stage2-saved-heading">Saved Reference Sheets on Disk</h2>
+            <div id="stage2-entity-grid" class="entity-grid">
+              <p class="muted-copy">No reference sheets uploaded yet.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Stage 3: 3D Beat Blocks -->
+      <section id="stage-panel-3" class="stage-panel" data-stage-panel="3" aria-labelledby="stage-3-heading" hidden>
+        <div class="stage-panel-header">
+          <h1 id="stage-3-heading">Stage 3 — 3D Beat Blocks</h1>
+          <span id="stage3-lock-badge" class="stage-status-chip">Stage Status</span>
+        </div>
+        <article class="studio-card">
+          <h2>Tea-Ride 3D Beat Blockouts &amp; Camera Plan</h2>
+          <div id="stage-3-summary" class="stage-summary-box"></div>
+          <div id="stage-3-workbench" class="stage-workbench"></div>
+          <div class="button-row">
+            <button type="button" class="primary-btn" data-approve-stage-btn="3">Approve Stage 3 &amp; Continue →</button>
+          </div>
+        </article>
+        <article class="studio-card">
+          <h2>Send Revision Note to an Earlier Stage</h2>
+          <form class="bounce-form field-stack" data-bounce-from="3">
+            <label for="bounce-target-3">Target Stage to Re-Open</label>
+            <select id="bounce-target-3" name="targetStage">
+              <option value="1">Stage 1 — Story &amp; Song</option>
+              <option value="2">Stage 2 — Cast &amp; Props</option>
+            </select>
+            <label for="bounce-note-3">Revision Reason</label>
+            <input id="bounce-note-3" name="note" type="text" data-ai-field="review_note" required placeholder="Explain what to adjust while keeping saved sheets intact...">
+            <div class="button-row">
+              <button type="submit" class="secondary-btn">Re-Open Target Stage</button>
+            </div>
+          </form>
+        </article>
+      </section>
+
+      <!-- Stage 4: Paint Frames -->
+      <section id="stage-panel-4" class="stage-panel" data-stage-panel="4" aria-labelledby="stage-4-heading" hidden>
+        <div class="stage-panel-header">
+          <h1 id="stage-4-heading">Stage 4 — Paint Frames</h1>
+          <span id="stage4-lock-badge" class="stage-status-chip">Stage Status</span>
+        </div>
+        <article class="studio-card">
+          <h2>Paint Frame Guides &amp; Full-Track Flipbook Preview</h2>
+          <div id="stage-4-summary" class="stage-summary-box"></div>
+          <div id="stage-4-workbench" class="stage-workbench"></div>
+          <div class="button-row">
+            <button type="button" class="primary-btn" data-approve-stage-btn="4">Approve Stage 4 &amp; Continue →</button>
+          </div>
+        </article>
+        <article class="studio-card">
+          <h2>Send Revision Note to an Earlier Stage</h2>
+          <form class="bounce-form field-stack" data-bounce-from="4">
+            <label for="bounce-target-4">Target Stage to Re-Open</label>
+            <select id="bounce-target-4" name="targetStage">
+              <option value="1">Stage 1 — Story &amp; Song</option>
+              <option value="2">Stage 2 — Cast &amp; Props</option>
+              <option value="3">Stage 3 — 3D Beat Blocks</option>
+            </select>
+            <label for="bounce-note-4">Revision Reason</label>
+            <input id="bounce-note-4" name="note" type="text" data-ai-field="review_note" required placeholder="Explain which timing or reference needs an update...">
+            <div class="button-row">
+              <button type="submit" class="secondary-btn">Re-Open Target Stage</button>
+            </div>
+          </form>
+        </article>
+      </section>
+
+      <!-- Stage 5: Video Over 3D -->
+      <section id="stage-panel-5" class="stage-panel" data-stage-panel="5" aria-labelledby="stage-5-heading" hidden>
+        <div class="stage-panel-header">
+          <h1 id="stage-5-heading">Stage 5 — Video Over 3D</h1>
+          <span id="stage5-lock-badge" class="stage-status-chip">Stage Status</span>
+        </div>
+        <article class="studio-card">
+          <h2>Render Video Over 3D &amp; Pick Winning Takes</h2>
+          <div id="stage-5-summary" class="stage-summary-box"></div>
+          <div id="stage-5-workbench" class="stage-workbench"></div>
+          <div class="button-row">
+            <button type="button" class="primary-btn" data-approve-stage-btn="5">Approve Stage 5 &amp; Continue →</button>
+          </div>
+        </article>
+        <article class="studio-card">
+          <h2>Send Revision Note to an Earlier Stage</h2>
+          <form class="bounce-form field-stack" data-bounce-from="5">
+            <label for="bounce-target-5">Target Stage to Re-Open</label>
+            <select id="bounce-target-5" name="targetStage">
+              <option value="2">Stage 2 — Cast &amp; Props</option>
+              <option value="3">Stage 3 — 3D Beat Blocks</option>
+              <option value="4">Stage 4 — Paint Frames</option>
+            </select>
+            <label for="bounce-note-5">Revision Reason</label>
+            <input id="bounce-note-5" name="note" type="text" data-ai-field="review_note" required placeholder="Describe what needs adjusting without losing other shots...">
+            <div class="button-row">
+              <button type="submit" class="secondary-btn">Re-Open Target Stage</button>
+            </div>
+          </form>
+        </article>
+      </section>
+
+      <!-- Stage 6: Edit, Color & Sound -->
+      <section id="stage-panel-6" class="stage-panel" data-stage-panel="6" aria-labelledby="stage-6-heading" hidden>
+        <div class="stage-panel-header">
+          <h1 id="stage-6-heading">Stage 6 — Edit, Color &amp; Sound</h1>
+          <span id="stage6-lock-badge" class="stage-status-chip">Stage Status</span>
+        </div>
+        <article class="studio-card">
+          <h2>Beat-Locked Cuts, Shared Film Color &amp; Lyric Captions</h2>
+          <div id="stage-6-summary" class="stage-summary-box"></div>
+          <div id="stage-6-workbench" class="stage-workbench"></div>
+          <div class="button-row">
+            <button type="button" class="primary-btn" data-approve-stage-btn="6">Approve Stage 6 &amp; Continue →</button>
+          </div>
+        </article>
+        <article class="studio-card">
+          <h2>Send Revision Note to an Earlier Stage</h2>
+          <form class="bounce-form field-stack" data-bounce-from="6">
+            <label for="bounce-target-6">Target Stage to Re-Open</label>
+            <select id="bounce-target-6" name="targetStage">
+              <option value="2">Stage 2 — Cast &amp; Props</option>
+              <option value="3">Stage 3 — 3D Beat Blocks</option>
+              <option value="5">Stage 5 — Video Over 3D</option>
+            </select>
+            <label for="bounce-note-6">Revision Reason</label>
+            <input id="bounce-note-6" name="note" type="text" data-ai-field="review_note" required placeholder="Describe the color, cut, or shot update needed...">
+            <div class="button-row">
+              <button type="submit" class="secondary-btn">Re-Open Target Stage</button>
+            </div>
+          </form>
+        </article>
+      </section>
+
+      <!-- Stage 7: 4K Master -->
+      <section id="stage-panel-7" class="stage-panel" data-stage-panel="7" aria-labelledby="stage-7-heading" hidden>
+        <div class="stage-panel-header">
+          <h1 id="stage-7-heading">Stage 7 — 4K Master</h1>
+          <span id="stage7-lock-badge" class="stage-status-chip">Stage Status</span>
+        </div>
+        <article class="studio-card">
+          <h2>Final Screening &amp; 4K Master Sign-Off</h2>
+          <div id="stage-7-summary" class="stage-summary-box"></div>
+          <div id="stage-7-workbench" class="stage-workbench"></div>
+          <div class="button-row">
+            <button type="button" class="primary-btn" data-approve-stage-btn="7">Approve Stage 7 Final Sign-Off</button>
+          </div>
+        </article>
+        <article class="studio-card">
+          <h2>Review Bounce-Back (Keep Saved Work Intact)</h2>
+          <form id="stage7-bounce-form" class="bounce-form field-stack" data-bounce-from="7">
+            <label for="bounce-target-7">Target Stage to Re-Open</label>
+            <select id="bounce-target-7" name="targetStage">
+              <option value="1">Stage 1 — Story &amp; Song</option>
+              <option value="2">Stage 2 — Cast &amp; Props</option>
+              <option value="3">Stage 3 — 3D Beat Blocks</option>
+              <option value="4">Stage 4 — Paint Frames</option>
+              <option value="5">Stage 5 — Video Over 3D</option>
+              <option value="6">Stage 6 — Edit &amp; Color</option>
+            </select>
+            <label for="bounce-note-7">Review Note</label>
+            <textarea id="bounce-note-7" name="note" data-ai-field="review_note" rows="2" required placeholder="Explain what to refine in that stage while preserving all saved assets..."></textarea>
+            <div class="button-row">
+              <button type="submit" id="submit-review-bounce-btn" class="secondary-btn">Re-Open Stage With Review Note</button>
+            </div>
+          </form>
+        </article>
+      </section>
+    </main>
+
+    <div id="snap-resize-seam" class="snap-resize-seam" role="separator" aria-orientation="vertical" aria-label="Resize Side Snap Dock" aria-valuemin="280" aria-valuemax="860" aria-valuenow="410" tabindex="0" hidden></div>
+
+    <aside id="reference-panel" data-reference-panel aria-label="Jarvis Chat and Studio Side Dock" hidden>
+      <div class="snap-dock-header">
+        <div class="snap-tab-bar" role="tablist" aria-label="Side Snap Dock tabs">
+          <button type="button" id="snap-tab-jarvis" class="snap-tab-btn" data-snap-tab="jarvis" role="tab" aria-selected="true" tabindex="0">💬 Jarvis</button>
+          <button type="button" id="snap-tab-references" class="snap-tab-btn" data-snap-tab="references" role="tab" aria-selected="false" tabindex="-1">Refs</button>
+          <button type="button" id="snap-tab-research" class="snap-tab-btn" data-snap-tab="research" role="tab" aria-selected="false" tabindex="-1">Research</button>
+          <button type="button" id="snap-tab-tools" class="snap-tab-btn" data-snap-tab="tools" role="tab" aria-selected="false" tabindex="-1">Tools</button>
+        </div>
+        <div class="button-row">
+          <button type="button" id="snap-dock-drag-handle" class="ghost-btn float-drag-handle" aria-label="Jarvis panel handle. Drag or use arrow keys to move." hidden>⠿ Drag</button>
+          <button type="button" id="float-snap-dock-btn" class="ghost-btn" aria-pressed="false" title="Undock panel to move and resize anywhere">⤢ Move</button>
+          <button type="button" id="close-snap-dock-btn" class="ghost-btn">✕ Close</button>
+        </div>
+      </div>
+
+      <!-- Tab 0: Natural Conversational Jarvis Chat Window -->
+      <div class="snap-pane jarvis-chat-pane" data-snap-pane="jarvis" role="tabpanel" aria-labelledby="snap-tab-jarvis">
+        <div class="jarvis-chat-header">
+          <div>
+            <h2>Jarvis</h2>
+            <p id="jarvis-context-pill" class="small-label">Story Showrunner (Gemini 4 Carbon) · Artist (Gemini 4 Neon) — locks Step 1 Story Diagram first</p>
+          </div>
+          <button type="button" id="clear-jarvis-chat-btn" class="ghost-btn" title="Start a fresh conversation">Clear</button>
+        </div>
+
+        <div class="jarvis-quick-producer-row" role="group" aria-label="Quick Jarvis Producer Actions">
+          <button type="button" class="chip-btn" data-jarvis-quick="Automate this section and populate everything needed for my active step.">✨ Populate Current Step</button>
+          <button type="button" class="chip-btn" data-jarvis-quick="Show all Art Style previews and help me pick or generate a custom art style.">🎨 Art Styles</button>
+          <button type="button" id="jarvis-quick-autobuild-btn" class="chip-btn">⚡ Auto-Finish 1→7</button>
+        </div>
+
+        <div id="director-chat-list" class="jarvis-chat-log" role="log" aria-live="polite" aria-label="Jarvis conversation">
+          <p class="muted-copy">Ask me anything naturally — what your song is about, story ideas, camera framing, or lighting — or click Speak to talk.</p>
+        </div>
+
+        <form id="director-chat-form" class="jarvis-chat-composer">
+          <div id="jarvis-chat-attachments" class="jarvis-chat-attachments" hidden aria-label="Attached images or videos to send"></div>
+          <label for="director-chat-input" class="visually-hidden">Message to Jarvis</label>
+          <textarea id="director-chat-input" class="jarvis-chat-textarea" data-direction-input data-ai-field="director_direction" rows="2" placeholder="Talk to Jarvis, paste an image, or drop a video... (Enter to send, Esc to stop)"></textarea>
+          <div class="jarvis-composer-actions">
+            <select id="voice-mic-select" class="mic-select-compact" aria-label="Select microphone">
+              <option value="auto">🎧 Auto (Best Live Mic)</option>
+            </select>
+            <input type="file" id="jarvis-chat-image-input" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" multiple hidden>
+            <button type="button" id="btn-jarvis-attach-image" class="secondary-btn" title="Paste (Ctrl+V), drop, or choose image(s) or short MP4/WEBM/MOV video">📎 Media</button>
+            <button type="button" id="btn-voice-speak" class="secondary-btn" aria-pressed="false">🎤 Speak</button>
+            <button type="button" id="btn-voice-delete" class="secondary-btn" title="Delete highlighted text or last word (Shift+Click clears box)">⌫ Delete</button>
+            <button type="button" id="stop-jarvis-btn" class="danger-stop-btn" hidden title="Interrupt Jarvis immediately (Esc)">⏹ Stop</button>
+            <button type="submit" id="send-direction-btn" class="primary-btn">Send →</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab 1: Saved References & World Bible -->
+      <div class="snap-pane" data-snap-pane="references" role="tabpanel" aria-labelledby="snap-tab-references" hidden>
+        <div class="ref-panel-section">
+          <h2>Locked Visual Guide</h2>
+          <div id="ref-project-summary" class="muted-copy">Project: Ready to create or select</div>
+          <div id="ref-style-summary" class="ref-callout">Art Style Pack: Not locked yet</div>
+        </div>
+
+        <div class="ref-panel-section">
+          <h2>Saved Reference Sheets</h2>
+          <div id="ref-entities-list" class="ref-entity-stack">
+            <p class="muted-copy">Character, place, and prop sheets saved in Stage 2 stay pinned here across every stage.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Contextual Visual Research Finder -->
+      <div class="snap-pane" data-snap-pane="research" role="tabpanel" aria-labelledby="snap-tab-research" hidden>
+        <div class="ref-panel-section">
+          <h2>Visual Research Finder</h2>
+          <p class="muted-copy">Type a lighting mood, setting, or prop below to update every free reference search card instantly.</p>
+          <div class="field-stack">
+            <label for="snap-research-input">Research Keywords</label>
+            <input type="text" id="snap-research-input" data-ai-field="research_query" placeholder="foggy wooden piers warm ship lanterns">
+          </div>
+          <div id="snap-research-links" class="snap-research-list">
+            <a class="gallery-link-card" href="https://film-grab.com/?s=twilight%20harbour%20cinema" target="_blank" rel="noopener noreferrer">
+              <strong>Film-Grab Stills</strong>
+              <span>Cinema lighting &amp; shot framing for "twilight harbour cinema"</span>
+            </a>
+            <a class="gallery-link-card" href="https://unsplash.com/s/photos/twilight-harbour-cinema" target="_blank" rel="noopener noreferrer">
+              <strong>Unsplash Photos</strong>
+              <span>High-resolution location photos for "twilight harbour cinema"</span>
+            </a>
+            <a class="gallery-link-card" href="https://www.pexels.com/search/twilight%20harbour%20cinema/" target="_blank" rel="noopener noreferrer">
+              <strong>Pexels Free Reference</strong>
+              <span>Free mood photography for "twilight harbour cinema"</span>
+            </a>
+            <a class="gallery-link-card" href="https://animationscreencaps.com/?s=twilight%20harbour%20cinema" target="_blank" rel="noopener noreferrer">
+              <strong>Animation Screencaps</strong>
+              <span>Illustrated feature frames for "twilight harbour cinema"</span>
+            </a>
+            <a class="gallery-link-card" href="https://civitai.com/images?query=twilight%20harbour%20cinema" target="_blank" rel="noopener noreferrer">
+              <strong>Civitai Images</strong>
+              <span>Character turnarounds &amp; painterly styles for "twilight harbour cinema"</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Stage Quick-Tools & Snap-On Attachments -->
+      <div class="snap-pane" data-snap-pane="tools" role="tabpanel" aria-labelledby="snap-tab-tools" hidden>
+        <div id="snapon-tea-ride" class="snapon-card" data-snapon-highlighted="false">
+          <div class="snapon-header">
+            <h2>Tea Ride Resonator Snap-On</h2>
+            <span class="snapon-badge">4-Stem · Look-Ahead</span>
+          </div>
+          <p class="muted-copy">Balance 4 musical stems and preview 300–500 ms anticipated visual cue timing from your loaded song beats.</p>
+          <div class="stem-slider-row">
+            <label for="film-stem-drums">Drums</label>
+            <input id="film-stem-drums" type="range" min="-24" max="6" step="0.5" value="0" aria-valuetext="0.0 dB" data-film-stem="drums">
+            <span id="film-stem-drums-val" class="stem-db-readout">0.0 dB</span>
+          </div>
+          <div class="stem-slider-row">
+            <label for="film-stem-bass">Bass</label>
+            <input id="film-stem-bass" type="range" min="-24" max="6" step="0.5" value="0" aria-valuetext="0.0 dB" data-film-stem="bass">
+            <span id="film-stem-bass-val" class="stem-db-readout">0.0 dB</span>
+          </div>
+          <div class="stem-slider-row">
+            <label for="film-stem-melodics">Melodics</label>
+            <input id="film-stem-melodics" type="range" min="-24" max="6" step="0.5" value="0" aria-valuetext="0.0 dB" data-film-stem="melodics">
+            <span id="film-stem-melodics-val" class="stem-db-readout">0.0 dB</span>
+          </div>
+          <div class="stem-slider-row">
+            <label for="film-stem-vocals">Vocals</label>
+            <input id="film-stem-vocals" type="range" min="-24" max="6" step="0.5" value="0" aria-valuetext="0.0 dB" data-film-stem="vocals">
+            <span id="film-stem-vocals-val" class="stem-db-readout">0.0 dB</span>
+          </div>
+          <div class="stem-slider-row">
+            <label for="film-lookahead-ms">Look-Ahead</label>
+            <input id="film-lookahead-ms" type="range" min="300" max="500" step="10" value="400" aria-valuetext="400 ms">
+            <span id="film-lookahead-val" class="stem-db-readout">400 ms</span>
+          </div>
+          <div id="film-tea-ride-readout" class="ref-callout">Load your song in Stage 1 Step 2 to compute live anticipated visual cues.</div>
+          <div class="button-row">
+            <button type="button" id="btn-snap-extract-stems" class="amber-btn snap-tool-action">Unmix 4 Stems &amp; Visual Map</button>
+            <button type="button" id="btn-snap-play-stems" class="secondary-btn snap-tool-action" aria-pressed="false" disabled>▶ Audition 4-Stem Mix</button>
+          </div>
+          <button type="button" id="btn-save-tea-ride-plan" class="secondary-btn snap-tool-action">Save Stem &amp; Cue Timing to Project</button>
+        </div>
+
+        <div id="snapon-rig-workshop" class="snapon-card" data-snapon-highlighted="false">
+          <div class="snapon-header">
+            <h2>3D Character &amp; Rig Workshop</h2>
+            <span class="snapon-badge">6-View Snap-On</span>
+          </div>
+          <p class="muted-copy">Prepare a 6-view turnaround checklist for characters and props, then send the spec straight to Stage 2.</p>
+          <div class="field-stack">
+            <label for="rig-preset-select">Cast or Prop Subject</label>
+            <select id="rig-preset-select">
+              <option value="elven-queen">Elven Queen (Lead Character)</option>
+              <option value="ranger-king">Ranger King (Co-Lead Character)</option>
+              <option value="starlight-lantern">Silver Starlight Lantern (Hero Prop)</option>
+              <option value="twilight-ship">White Harbour Ship (Key Vessel)</option>
+            </select>
+          </div>
+          <div class="field-stack">
+            <label for="rig-inspect-select">Lighting &amp; Silhouette Check</label>
+            <select id="rig-inspect-select">
+              <option value="studio-lit">Warm Studio Rim Light</option>
+              <option value="clay-silhouette">Clean Clay Silhouette</option>
+              <option value="turntable-spin">360° Turnaround Check</option>
+            </select>
+          </div>
+          <div class="ortho-views-grid" role="group" aria-label="6-view turnaround checklist">
+            <button type="button" class="ortho-view-chip" data-ortho-view="Front" aria-pressed="true"><span>Front</span><span>✓</span></button>
+            <button type="button" class="ortho-view-chip" data-ortho-view="Left Side" aria-pressed="true"><span>Left Side</span><span>✓</span></button>
+            <button type="button" class="ortho-view-chip" data-ortho-view="Right Side" aria-pressed="true"><span>Right Side</span><span>✓</span></button>
+            <button type="button" class="ortho-view-chip" data-ortho-view="Back" aria-pressed="true"><span>Back</span><span>✓</span></button>
+            <button type="button" class="ortho-view-chip" data-ortho-view="Three-Quarter" aria-pressed="true"><span>3/4 Hero</span><span>✓</span></button>
+            <button type="button" class="ortho-view-chip" data-ortho-view="Close-Up" aria-pressed="false"><span>Close-Up</span><span>○</span></button>
+          </div>
+          <button type="button" id="btn-send-rig-to-stage2" class="secondary-btn snap-tool-action">Send 6-View Spec to Stage 2 Sheet →</button>
+        </div>
+
+        <div class="ref-panel-section">
+          <h2>1-Click Mood Palette Switcher</h2>
+          <p class="muted-copy">Apply a cohesive lighting and atmosphere note to your Stage 1 story draft.</p>
+          <div class="snap-tools-stack">
+            <button type="button" class="secondary-btn snap-tool-action" data-quick-mood="starlit-harbour">Apply Starlit Forest &amp; Harbour</button>
+            <button type="button" class="secondary-btn snap-tool-action" data-quick-mood="moonlit-sea">Apply Moonlit Mist &amp; Sea</button>
+            <button type="button" class="secondary-btn snap-tool-action" data-quick-mood="dusk-ridge">Apply Dusk Ridge &amp; Golden Sky</button>
+          </div>
+        </div>
+
+        <div class="ref-panel-section">
+          <h2>Song Chapter Beat Jumper</h2>
+          <div id="snap-beat-jumper" class="snap-tools-stack">
+            <p class="muted-copy">Load your song in Stage 1 Step 2 to jump directly to Intro, Verse, Chorus, and Bridge beats.</p>
+          </div>
+        </div>
+
+        <div class="ref-panel-section">
+          <h2>Stage Readiness Checklist</h2>
+          <div id="snap-stage-checklist" class="snap-checklist">
+            <p class="muted-copy">Your live project milestones appear here automatically.</p>
+          </div>
+        </div>
+
+        <details id="live-event-log-disclosure" class="advanced-disclosure" data-advanced>
+          <summary>Live Activity &amp; Issue Log</summary>
+          <div class="advanced-inner">
+            <div class="button-row">
+              <button type="button" id="btn-refresh-event-log" class="ghost-btn">↻ Refresh Log</button>
+            </div>
+            <div id="studio-event-log-list" class="mono-list">
+              <div class="scoreboard-row">Recording live studio actions, timings, voice checks, and warnings...</div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </aside>
+  </div>
+
+  <button type="button" id="floating-jarvis-open-btn" class="floating-jarvis-fab primary-btn" hidden>💬 Chat with Jarvis</button>
+
+  <section id="floating-story-panel" class="floating-reader-window" aria-labelledby="floating-story-heading" hidden>
+    <div class="floating-reader-header">
+      <div class="button-row">
+        <button type="button" id="story-float-drag-handle" class="secondary-btn float-drag-handle" aria-label="Story Reader window handle. Drag or use arrow keys to move.">⠿ Drag to Move</button>
+        <h2 id="floating-story-heading">World &amp; Story Reader</h2>
+      </div>
+      <div class="button-row">
+        <button type="button" class="ghost-btn" data-story-float-pos="left" title="Snap reader to left half">⇤ Left</button>
+        <button type="button" class="ghost-btn" data-story-float-pos="wide" title="Expand reader across full screen">⤢ Large</button>
+        <button type="button" class="ghost-btn" data-story-float-pos="right" title="Snap reader to right half">⇥ Right</button>
+        <button type="button" id="close-floating-story-btn" class="secondary-btn" title="Put reader back inside Stage 1">↙ Dock Back</button>
+      </div>
+    </div>
+    <label for="floating-story-textarea" class="visually-hidden">Movable World and Story Concept</label>
+    <textarea id="floating-story-textarea" class="floating-story-textarea" data-ai-field="story_summary_float" rows="16" placeholder="Talk with Jarvis or edit your full World &amp; Story Concept here..."></textarea>
+    <div class="floating-reader-footer">
+      <span class="small-label">Drag bottom-right corner to resize · Arrow keys on ⠿ Drag button move window</span>
+      <div class="button-row">
+        <button type="button" id="floating-story-speak-btn" class="secondary-btn" aria-pressed="false">🎤 Speak</button>
+        <button type="button" id="floating-story-delete-btn" class="secondary-btn" title="Delete highlighted text or last word (Shift+Click clears box)">⌫ Delete</button>
+        <button type="button" id="floating-story-save-btn" class="amber-btn">Save Story</button>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="history-dialog" closedby="any" aria-labelledby="history-title">
+    <div class="dialog-header">
+      <h1 id="history-title">Why Things Changed</h1>
+      <button type="button" id="close-history-btn" class="secondary-btn">Close</button>
+    </div>
+    <p class="muted-copy">Ordered log of creative choices, stage approvals, and review notes saved for this project.</p>
+    <ol id="history-decision-list" class="decision-list">
+      <li>No project changes recorded yet.</li>
+    </ol>
+  </dialog>
+
+  <dialog id="media-preview-dialog" class="media-preview-dialog" closedby="any" aria-labelledby="media-preview-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="media-preview-title">Visual Preview</h2>
+        <p id="media-preview-subtitle" class="muted-copy"></p>
+      </div>
+      <button type="button" id="close-media-preview-btn" class="secondary-btn">Close</button>
+    </div>
+    <div class="media-preview-frame">
+      <img id="media-preview-img" alt="Expanded studio sample artwork">
+    </div>
+  </dialog>
+
+  <dialog id="flight-recorder-dialog" class="history-dialog" closedby="any" aria-labelledby="flight-recorder-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="flight-recorder-title">Studio Flight Recorder</h2>
+        <p class="muted-copy">Automatic log of errors, slow requests, blocked clicks, Jarvis hiccups, and your saved notes.</p>
+      </div>
+      <button type="button" id="close-flight-recorder-btn" class="secondary-btn">Close</button>
+    </div>
+    <form id="flight-recorder-flag-form" class="field-stack">
+      <label for="flight-recorder-note-input">Flag Something That Tripped You Up</label>
+      <div class="button-row">
+        <input id="flight-recorder-note-input" type="text" data-ai-field="flight_recorder_note" required placeholder="Describe what happened or felt confusing here...">
+        <button type="submit" class="amber-btn">🚩 Save Flagged Hiccup</button>
+      </div>
+    </form>
+    <div class="button-row flight-recorder-toolbar">
+      <select id="flight-recorder-level-filter" aria-label="Filter recorded events">
+        <option value="all">All Recorded Events</option>
+        <option value="issues">Warnings &amp; Errors Only</option>
+        <option value="flagged">Flagged Notes Only</option>
+      </select>
+      <button type="button" id="btn-refresh-flight-recorder" class="secondary-btn">Refresh</button>
+      <button type="button" id="btn-copy-flight-recorder" class="secondary-btn">Copy Log Summary</button>
+    </div>
+    <ol id="flight-recorder-feed" class="flight-recorder-feed">
+      <li>No studio events recorded yet.</li>
+    </ol>
+  </dialog>
+
+  <script type="module" src="/js/studio/film_studio_app.mjs"></script>
+</body>
+</html>

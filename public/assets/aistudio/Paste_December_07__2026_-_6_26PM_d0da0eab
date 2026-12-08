@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="nbs-csrf" content="">
+  <title>North Barn Studio Hub</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles/film-studio.css">
+  <link rel="stylesheet" href="/styles/studio-hub-extra.css">
+</head>
+<body>
+  <header id="studio-topbar">
+    <div class="topbar-brand-cluster">
+      <span class="hub-brand-mark">North Barn Studio</span>
+      <span id="you-are-here" class="you-are-here-pill">Single Hub · All Studios</span>
+    </div>
+
+    <nav class="hub-quick-nav" aria-label="Studios inside this Hub">
+      <a class="stage-pill-btn" href="/hub" aria-current="page">All Studios</a>
+      <a class="stage-pill-btn" href="/">Music &amp; Video</a>
+      <a class="stage-pill-btn" href="/studios/game">Game Studio</a>
+      <a class="stage-pill-btn" href="/studios/app">App &amp; Web</a>
+    </nav>
+
+    <div class="topbar-actions-cluster">
+      <button type="button" id="btn-hub-jarvis" class="secondary-btn snap-jarvis-pill" aria-expanded="false">💬 Jarvis Chat</button>
+      <a class="secondary-btn topbar-link-btn" href="/?snap=tools&amp;tool=rig-workshop">3D Rig Snap-On</a>
+      <a class="secondary-btn topbar-link-btn" href="/?snap=tools&amp;tool=tea-ride">Tea Ride Snap-On</a>
+      <button type="button" id="btn-point-edit" class="secondary-btn" aria-pressed="false">✏️ Point &amp; Edit</button>
+      <button type="button" id="btn-hub-fullscreen" class="secondary-btn" aria-pressed="false">Full Screen</button>
+    </div>
+  </header>
+
+  <div id="studio-error-banner" role="alert"></div>
+  <div id="studio-status-banner" role="status" aria-live="polite"></div>
+
+  <main class="hub-main-shell">
+    <section id="hub-os-proof-bar" class="hub-os-proof-bar" aria-labelledby="hub-os-proof-heading">
+      <div class="hub-os-proof-header-row">
+        <strong id="hub-os-proof-heading" class="hub-os-proof-title">6-Stage OS Proof Relay</strong>
+        <select id="hub-os-proof-ticket-select" aria-label="Select build ticket">
+          <option value="">No active build tickets yet</option>
+        </select>
+        <span id="hub-os-proof-seal-badge" class="stage-status-chip" aria-live="polite">🔒 Cryptographically Verified</span>
+        <span id="hub-os-proof-strikes-badge" class="stage-status-chip">Strikes 0/3</span>
+        <span id="hub-os-proof-spoof-badge" class="stage-status-chip">🛡️ 0 Spoofs Blocked</span>
+        <span id="hub-os-proof-telemetry-badge" class="stage-status-chip" hidden></span>
+      </div>
+
+      <progress id="hub-os-proof-progress" class="hub-os-proof-progress" max="6" value="0" aria-label="Verified 6-stage build completion"></progress>
+
+      <div class="hub-os-proof-stages-row" role="group" aria-label="Click any stage to inspect its OS receipt">
+        <button type="button" class="stage-pill-btn hub-os-stage-btn" data-os-stage="1" aria-expanded="false" aria-controls="hub-os-proof-receipt-panel">1. Plan</button>
+        <button type="button" class="stage-pill-btn hub-os-stage-btn" data-os-stage="2" aria-expanded="false" aria-controls="hub-os-proof-receipt-panel">2. Build</button>
+        <button type="button" class="stage-pill-btn hub-os-stage-btn" data-os-stage="3" aria-expanded="false" aria-controls="hub-os-proof-receipt-panel">3. Scope Gate</button>
+        <button type="button" class="stage-pill-btn hub-os-stage-btn" data-os-stage="4" aria-expanded="false" aria-controls="hub-os-proof-receipt-panel">4. OS Test</button>
+        <button type="button" class="stage-pill-btn hub-os-stage-btn" data-os-stage="5" aria-expanded="false" aria-controls="hub-os-proof-receipt-panel">5. Blind Critic</button>
+        <button type="button" class="stage-pill-btn hub-os-stage-btn" data-os-stage="6" aria-expanded="false" aria-controls="hub-os-proof-receipt-panel">6. Sign-Off</button>
+        <button type="button" id="btn-os-proof-mark-done" class="primary-btn hub-os-stage6-btn" hidden>Mark Done ✓</button>
+        <button type="button" id="btn-os-proof-bounce-toggle" class="secondary-btn hub-os-stage6-btn" aria-expanded="false" aria-controls="hub-os-proof-bounce-box" hidden>↩ Send Back with Fixes</button>
+      </div>
+
+      <div id="hub-os-proof-bounce-box" class="hub-os-proof-bounce-box" hidden>
+        <label for="hub-os-proof-bounce-input" class="visually-hidden">Describe what needs fixing before sign-off</label>
+        <input id="hub-os-proof-bounce-input" type="text" placeholder="Describe what needs fixing before sign-off...">
+        <button type="button" id="btn-os-proof-bounce-submit" class="primary-btn">Send Back →</button>
+        <button type="button" id="btn-os-proof-bounce-cancel" class="secondary-btn">Cancel</button>
+      </div>
+
+      <div id="hub-os-proof-receipt-panel" class="hub-os-proof-receipt-panel" hidden>
+        <div class="hub-os-proof-receipt-head">
+          <span id="hub-os-proof-receipt-meta" class="hub-os-proof-receipt-meta"></span>
+          <button type="button" id="btn-os-proof-receipt-close" class="secondary-btn">Close Receipt</button>
+        </div>
+        <pre id="hub-os-proof-receipt-pre" class="hub-foundry-diff-pre" role="region" aria-label="OS Stage Receipt Output" tabindex="0"><code id="hub-os-proof-receipt-code"></code></pre>
+      </div>
+    </section>
+
+    <section class="hub-hero-header" aria-labelledby="hub-hero-heading">
+      <p class="hub-kicker">One Hub · Isolated Per-Studio Brains · Zero Clutter</p>
+      <h1 id="hub-hero-heading">Turn Songs, Worlds, and Ideas Into Finished Work.</h1>
+      <p class="hub-hero-subcopy">
+        Every Studio shares one calm step-by-step layout and a natural Jarvis Chat Window with live word-by-word voice — while keeping its own isolated project vault so nothing ever bleeds across rooms.
+      </p>
+    </section>
+
+    <section id="hub-studios-grid" class="hub-studios-grid" aria-label="North Barn Studios">
+      <!-- Populated instantaneously from /api/hub/overview with zero layout jump -->
+    </section>
+
+    <details class="compact-disclosure hub-studio-notes-details" id="hub-studio-notes-disclosure">
+      <summary>📌 Permanent Studio Rules &amp; Operational Notes · Search, Pin &amp; Add Live Jarvis Memory</summary>
+      <div class="hub-studio-notes-body">
+        <search class="hub-studio-notes-toolbar">
+          <label for="hub-studio-notes-search" class="visually-hidden">Instant search rules and operational notes across studios</label>
+          <input id="hub-studio-notes-search" type="search" placeholder="Instant search rules &amp; operational notes across studios...">
+          <select id="hub-studio-notes-studio-filter" aria-label="Filter notes by studio">
+            <option value="all" selected>All Studios</option>
+            <option value="hub">Studio Hub</option>
+            <option value="film">Music &amp; Video</option>
+            <option value="game">Game Studio</option>
+            <option value="app">App &amp; Web</option>
+          </select>
+          <span id="hub-studio-notes-count" class="stage-status-chip" aria-live="polite">0 items</span>
+        </search>
+
+        <form id="hub-studio-notes-form" class="hub-studio-notes-form">
+          <select id="hub-studio-note-kind" aria-label="Entry kind">
+            <option value="note" selected>Operational Studio Note</option>
+            <option value="rule">Permanent Studio Rule</option>
+          </select>
+          <select id="hub-studio-note-target" aria-label="Target studio">
+            <option value="hub" selected>Studio Hub</option>
+            <option value="film">Music &amp; Video</option>
+            <option value="game">Game Studio</option>
+            <option value="app">App &amp; Web</option>
+          </select>
+          <label for="hub-studio-note-title" class="visually-hidden">Short title or scope</label>
+          <input id="hub-studio-note-title" type="text" placeholder="Short title or scope (e.g. Scene 1 Lighting)...">
+          <label for="hub-studio-note-text" class="visually-hidden">Write note or permanent rule for Jarvis to remember</label>
+          <input id="hub-studio-note-text" type="text" required placeholder="Write note or permanent rule for Jarvis to remember...">
+          <label class="checkbox-pill"><input type="checkbox" id="hub-studio-note-pinned"><span>Pin to top</span></label>
+          <button type="submit" class="primary-btn">Save to Jarvis Memory</button>
+        </form>
+
+        <div id="hub-studio-notes-list" class="hub-studio-notes-list"></div>
+      </div>
+    </details>
+
+    <details class="compact-disclosure hub-quick-create-details">
+      <summary>Start or 100% Auto-Produce a Project in Any Studio</summary>
+      <form id="hub-create-project-form" class="field-stack hub-create-form">
+        <div class="cards-two-col">
+          <div class="field-stack">
+            <label for="hub-new-studio-select">Target Studio</label>
+            <select id="hub-new-studio-select" name="studioId">
+              <option value="film" selected>Music &amp; Video Studio (Story &amp; Beat Cinema)</option>
+              <option value="game">Game Studio (Sports &amp; Rhythm Projects)</option>
+              <option value="app">App &amp; Web Studio (Utilities &amp; Storefronts)</option>
+            </select>
+          </div>
+          <div class="field-stack">
+            <label for="hub-new-kind-input">Project Kind Tag</label>
+            <input id="hub-new-kind-input" name="kindTag" type="text" placeholder="Music Video Film, 3D Rhythm Mix, or Offline App">
+          </div>
+        </div>
+        <div class="field-stack">
+          <label for="hub-new-title-input">Project Title</label>
+          <input id="hub-new-title-input" name="title" type="text" required placeholder="New project title...">
+        </div>
+        <div class="field-stack">
+          <label for="hub-new-summary-input">Opening Concept / Goal (1–2 sentences)</label>
+          <textarea id="hub-new-summary-input" name="conceptSummary" rows="2" placeholder="Describe the world, characters, or experience you want Jarvis to direct or auto-produce..."></textarea>
+        </div>
+        <div class="button-row">
+          <button type="submit" class="primary-btn">Create &amp; Co-Direct →</button>
+          <button type="button" id="hub-auto-produce-btn" class="amber-btn">⚡ 100% Auto-Produce End-to-End</button>
+        </div>
+      </form>
+    </details>
+
+    <details class="compact-disclosure hub-asset-library-details" id="hub-asset-library-disclosure">
+      <summary>Search Saved Images, Reference Sheets &amp; Vectors Across All Studios</summary>
+      <div class="hub-asset-library-body">
+        <div class="hub-asset-toolbar">
+          <div class="field-stack hub-asset-search-col">
+            <label for="hub-asset-search-input" class="visually-hidden">Search saved images, reference sheets, and vectors across all studios</label>
+            <input id="hub-asset-search-input" type="search" placeholder="Instant Search by name, layer, color (#E8C988), tag, or studio...">
+          </div>
+          <div class="hub-asset-filter-row" role="group" aria-label="Filter assets by studio">
+            <button type="button" class="stage-pill-btn hub-asset-filter-btn" data-hub-studio-filter="all" aria-pressed="true">All Studios</button>
+            <button type="button" class="stage-pill-btn hub-asset-filter-btn" data-hub-studio-filter="film" aria-pressed="false">Music &amp; Video</button>
+            <button type="button" class="stage-pill-btn hub-asset-filter-btn" data-hub-studio-filter="game" aria-pressed="false">Game Studio</button>
+            <button type="button" class="stage-pill-btn hub-asset-filter-btn" data-hub-studio-filter="app" aria-pressed="false">App &amp; Web</button>
+          </div>
+          <span id="hub-asset-count" class="stage-status-chip" aria-live="polite">0 assets</span>
+        </div>
+        <div id="hub-asset-results-grid" class="hub-asset-results-grid">
+          <p class="muted-copy">Open this Asset Library or type a keyword to search across Music &amp; Video, Game Studio, and App &amp; Web.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="compact-disclosure hub-magic-library-details" id="hub-magic-library-disclosure" open>
+      <summary>🎩 Stage Magic &amp; Illusions Library · 10 Executable Optical, Audio &amp; Timing Tricks</summary>
+      <div class="hub-magic-library-body">
+        <div class="hub-magic-header-row">
+          <p class="muted-copy hub-magic-summary-copy">
+            Test all 10 stage illusions live at 60fps, flip into Clear-Cup Reveal mode to inspect the real optical or acoustic mechanism, render verified H.264 MP4 proof clips, and arm tricks onto any Studio project for Jarvis.
+          </p>
+          <div class="hub-magic-badges-cluster">
+            <span id="hub-magic-count-badge" class="stage-status-chip" aria-live="polite">10 tricks</span>
+            <span id="hub-magic-armed-badge" class="stage-status-chip" aria-live="polite">0 armed on project</span>
+          </div>
+        </div>
+
+        <div class="hub-magic-toolbar">
+          <div class="field-stack hub-magic-project-col">
+            <label for="hub-magic-project-select">Target Studio Project</label>
+            <select id="hub-magic-project-select">
+              <option value="">Loading Studio projects...</option>
+            </select>
+          </div>
+
+          <div class="field-stack hub-magic-profile-col" id="hub-magic-profile-col" data-game-active="false">
+            <label for="hub-magic-profile-select">Game Mode Rule Fence</label>
+            <select id="hub-magic-profile-select" disabled>
+              <option value="standard" selected>Standard Studio Profile</option>
+              <option value="hbhl_sim">HBHL Sim Honest Physics</option>
+              <option value="pure_beef">Pure Beef Arcade Only</option>
+            </select>
+          </div>
+
+          <div class="field-stack hub-magic-search-col">
+            <label for="hub-magic-search-input">Search Illusions</label>
+            <input id="hub-magic-search-input" type="search" placeholder="Search illusions by name, sense, Zimmer, Pepper's Ghost, hit-stop...">
+          </div>
+
+          <div class="field-stack hub-magic-category-col">
+            <label for="hub-magic-category-select">Illusion Category</label>
+            <select id="hub-magic-category-select">
+              <option value="all" selected>All Categories</option>
+              <option value="optical-seam">Optical Seam</option>
+              <option value="optical-overlay">Optical Overlay</option>
+              <option value="zero-latency">Zero-Latency</option>
+              <option value="psychoacoustic">Psychoacoustic</option>
+              <option value="showmanship">Showmanship</option>
+              <option value="depth-optics">Depth Optics</option>
+              <option value="change-blindness">Change Blindness</option>
+              <option value="kinetic-timing">Kinetic Timing</option>
+              <option value="retinal-optics">Retinal Optics</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="hub-magic-studio-filter-row" role="group" aria-label="Filter stage illusions by studio">
+          <button type="button" class="stage-pill-btn hub-magic-studio-btn" data-magic-studio-filter="all" aria-pressed="true">All Studios</button>
+          <button type="button" class="stage-pill-btn hub-magic-studio-btn" data-magic-studio-filter="film" aria-pressed="false">Music &amp; Video</button>
+          <button type="button" class="stage-pill-btn hub-magic-studio-btn" data-magic-studio-filter="game" aria-pressed="false">Game Studio</button>
+          <button type="button" class="stage-pill-btn hub-magic-studio-btn" data-magic-studio-filter="app" aria-pressed="false">App &amp; Web</button>
+        </div>
+
+        <div id="hub-magic-conflict-bar" class="hub-magic-conflict-bar" role="alert" hidden></div>
+
+        <div id="hub-magic-cards-grid" class="hub-magic-cards-grid">
+          <p class="muted-copy">Loading Stage Magic &amp; Illusions catalog...</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="compact-disclosure hub-cloud-foundry-details" id="hub-cloud-foundry-disclosure">
+      <summary>Quality &amp; Upgrade Foundry · Ranked Improvement Radar &amp; Top-3 Dual-Theme Previews</summary>
+      <div class="hub-foundry-body">
+        <div class="hub-foundry-header-row">
+          <div class="hub-foundry-badges-row">
+            <span id="hub-foundry-status-badge" class="stage-status-chip" aria-live="polite">Cloud Foundry Ready</span>
+            <span id="hub-foundry-sim-badge" class="stage-status-chip" aria-live="polite">0 Permanent Rules</span>
+          </div>
+          <a id="hub-foundry-notebook-link" class="secondary-btn hub-foundry-link-btn" href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer" hidden>↗ Open 96 GB Foundry Notebook</a>
+        </div>
+
+        <p id="hub-foundry-status-copy" class="muted-copy">
+          Queue a multi-viewport visual &amp; evolutionary pass on your 96 GB cloud workspace, then sync ranked studio improvements and sandboxed Dual-Theme (#0B0E14 Dark + #F4F5F7 Sunlight) upgrade previews.
+        </p>
+
+        <div class="hub-foundry-suites-row" role="group" aria-label="Foundry check suites">
+          <label class="checkbox-pill hub-foundry-suite-pill">
+            <input type="checkbox" class="hub-foundry-suite-cb" value="ui_vlm_72b" checked>
+            <span>Visual Layout &amp; Contrast</span>
+          </label>
+          <label class="checkbox-pill hub-foundry-suite-pill">
+            <input type="checkbox" class="hub-foundry-suite-cb" value="improvement_radar" checked>
+            <span>Improvement Radar</span>
+          </label>
+          <label class="checkbox-pill hub-foundry-suite-pill">
+            <input type="checkbox" class="hub-foundry-suite-cb" value="openevolve_ui_foundry" checked>
+            <span>Top-3 Dual-Theme Upgrades</span>
+          </label>
+          <label class="checkbox-pill hub-foundry-suite-pill">
+            <input type="checkbox" class="hub-foundry-suite-cb" value="video_forensics" checked>
+            <span>Video &amp; Beat Timing</span>
+          </label>
+          <label class="checkbox-pill hub-foundry-suite-pill">
+            <input type="checkbox" class="hub-foundry-suite-cb" value="api_state_chaos" checked>
+            <span>API &amp; State Stress Check</span>
+          </label>
+        </div>
+
+        <div class="button-row hub-foundry-actions-row">
+          <button type="button" id="btn-hub-foundry-queue" class="primary-btn">🚀 Queue 96 GB Hub &amp; Studio Foundry Run</button>
+          <button type="button" id="btn-hub-foundry-sync" class="secondary-btn">📥 Sync Radar &amp; Top-3 Upgrades</button>
+        </div>
+
+        <section class="hub-foundry-section" aria-labelledby="hub-foundry-radar-heading">
+          <div class="hub-foundry-section-head">
+            <h3 id="hub-foundry-radar-heading">Ranked Improvement Radar</h3>
+            <span id="hub-foundry-radar-count" class="stage-status-chip">0 items</span>
+          </div>
+          <div id="hub-foundry-radar-list" class="hub-foundry-radar-grid">
+            <p class="muted-copy">Sync a completed Foundry run to inspect ranked studio improvement opportunities.</p>
+          </div>
+        </section>
+
+        <section class="hub-foundry-section" aria-labelledby="hub-foundry-upgrades-heading">
+          <div class="hub-foundry-section-head">
+            <h3 id="hub-foundry-upgrades-heading">Top-3 Dual-Theme Upgrade Candidates</h3>
+            <span id="hub-foundry-upgrades-count" class="stage-status-chip">0 candidates</span>
+          </div>
+          <div id="hub-foundry-upgrades-grid" class="hub-foundry-upgrades-grid">
+            <p class="muted-copy">Sync a completed Foundry run to preview Top-3 evolved Dual-Theme (#0B0E14 Dark + #F4F5F7 Sunlight) takes.</p>
+          </div>
+        </section>
+
+        <div id="hub-foundry-diff-viewer" class="hub-foundry-diff-viewer" hidden>
+          <div class="hub-foundry-section-head">
+            <strong id="hub-foundry-diff-title">Unified Candidate Diff</strong>
+            <button type="button" id="btn-close-foundry-diff" class="secondary-btn">Close Diff</button>
+          </div>
+          <pre id="hub-foundry-diff-pre" class="hub-foundry-diff-pre" role="region" aria-labelledby="hub-foundry-diff-title" tabindex="0"><code id="hub-foundry-diff-code"></code></pre>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <aside id="hub-jarvis-drawer" class="hub-jarvis-drawer" data-floating="true" aria-label="Jarvis Chat Window" hidden>
+    <div class="jarvis-chat-header">
+      <div>
+        <h2>Jarvis</h2>
+        <p class="small-label">Talk naturally across all 3 Studios</p>
+      </div>
+      <div class="button-row">
+        <button type="button" id="hub-jarvis-clear-btn" class="ghost-btn">Clear</button>
+        <button type="button" id="close-hub-jarvis-btn" class="ghost-btn">✕ Close</button>
+      </div>
+    </div>
+    <div id="hub-jarvis-log" class="jarvis-chat-log" role="log" aria-live="polite">
+      <p class="muted-copy">Hey Aaron — ask me anything about Music &amp; Video, Game Studio, or App &amp; Web Studio, or click Speak to talk.</p>
+    </div>
+    <form id="hub-jarvis-form" class="jarvis-chat-composer">
+      <div id="hub-jarvis-attachments" class="jarvis-chat-attachments" hidden aria-label="Attached images or videos to send"></div>
+      <label for="hub-jarvis-input" class="visually-hidden">Message to Jarvis</label>
+      <textarea id="hub-jarvis-input" class="jarvis-chat-textarea" rows="2" placeholder="Talk to Jarvis, paste an image, or drop a video... (Enter to send, Esc to stop)"></textarea>
+      <div class="jarvis-composer-actions">
+        <input type="file" id="hub-jarvis-image-input" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" multiple hidden>
+        <button type="button" id="hub-jarvis-image-btn" class="secondary-btn" title="Paste (Ctrl+V), drop, or choose image(s) or short MP4/WEBM/MOV video">📎 Media</button>
+        <button type="button" id="hub-jarvis-speak-btn" class="secondary-btn" aria-pressed="false">🎤 Speak</button>
+        <button type="button" id="hub-jarvis-delete-btn" class="secondary-btn" title="Delete highlighted text or last word (Shift+Click clears box)">⌫ Delete</button>
+        <button type="button" id="hub-jarvis-stop-btn" class="danger-stop-btn" hidden title="Interrupt Jarvis immediately (Esc)">⏹ Stop</button>
+        <button type="submit" id="hub-jarvis-send-btn" class="primary-btn">Send →</button>
+      </div>
+    </form>
+  </aside>
+
+  <dialog id="hub-asset-lightbox" class="hub-asset-lightbox" closedby="any" aria-labelledby="hub-lightbox-title">
+    <div class="dialog-header">
+      <div>
+        <h1 id="hub-lightbox-title">Asset Preview</h1>
+        <p id="hub-lightbox-meta" class="small-label"></p>
+      </div>
+      <form method="dialog">
+        <button type="submit" id="close-hub-lightbox-btn" class="secondary-btn">Close</button>
+      </form>
+    </div>
+    <div class="hub-lightbox-stage">
+      <img id="hub-lightbox-img" alt="">
+    </div>
+    <div class="hub-lightbox-footer">
+      <div id="hub-lightbox-tags" class="hub-asset-tags"></div>
+      <a id="hub-lightbox-open-link" class="primary-btn" href="/">Open Studio →</a>
+    </div>
+  </dialog>
+
+  <dialog id="hub-upgrade-preview-dialog" class="hub-upgrade-preview-dialog" closedby="any" aria-labelledby="hub-upgrade-preview-title">
+    <div class="dialog-header hub-upgrade-dialog-header">
+      <div>
+        <h1 id="hub-upgrade-preview-title">Upgrade Candidate Preview</h1>
+        <p id="hub-upgrade-preview-meta" class="small-label"></p>
+      </div>
+      <div class="button-row">
+        <a id="hub-upgrade-open-tab-link" class="secondary-btn hub-foundry-link-btn" href="/" target="_blank" rel="noopener noreferrer">↗ Open Isolated Tab</a>
+        <form method="dialog">
+          <button type="submit" id="close-hub-upgrade-preview-btn" class="secondary-btn" autofocus>Close</button>
+        </form>
+      </div>
+    </div>
+    <div class="hub-upgrade-preview-stage">
+      <iframe id="hub-upgrade-preview-iframe" class="hub-upgrade-preview-iframe" sandbox title="Sandboxed Upgrade Candidate Preview"></iframe>
+    </div>
+  </dialog>
+
+  <dialog id="hub-magic-trick-dialog" class="hub-magic-trick-dialog" closedby="any" aria-labelledby="hub-magic-dialog-title">
+    <div class="dialog-header hub-magic-dialog-header">
+      <div class="hub-magic-dialog-heading-group">
+        <h1 id="hub-magic-dialog-title">Stage Magic Live Sandbox</h1>
+        <p id="hub-magic-dialog-meta" class="small-label"></p>
+      </div>
+      <form method="dialog">
+        <button type="submit" id="close-hub-magic-dialog-btn" class="secondary-btn">Close</button>
+      </form>
+    </div>
+
+    <div class="hub-magic-stage-shell">
+      <canvas id="hub-magic-live-canvas" width="640" height="360" aria-label="Live 60fps stage magic optical and timing simulation"></canvas>
+      <p id="hub-magic-live-caption" class="hub-magic-live-caption" aria-live="polite"></p>
+    </div>
+
+    <div class="hub-magic-dialog-controls">
+      <div class="hub-magic-dialog-btn-row">
+        <button type="button" id="btn-magic-clear-cup-toggle" class="primary-btn" aria-pressed="false" autofocus>🎩 Magician Mode (Illusion ON)</button>
+        <button type="button" id="btn-magic-audio-toggle" class="secondary-btn" aria-pressed="false">🔊 Hear Audio Illusion</button>
+        <button type="button" id="btn-magic-dialog-render-mp4" class="secondary-btn">🎬 Render Real MP4 Proof</button>
+        <a id="hub-magic-dialog-download-link" class="secondary-btn hub-magic-download-btn" href="/hub" download hidden>⬇ Download MP4</a>
+      </div>
+
+      <div class="hub-magic-slider-row">
+        <label for="hub-magic-intensity-slider">Illusion Intensity</label>
+        <input id="hub-magic-intensity-slider" type="range" min="0" max="100" value="75">
+        <span id="hub-magic-intensity-val" class="stem-db-readout">75%</span>
+      </div>
+
+      <video id="hub-magic-dialog-video" class="hub-magic-proof-video" controls preload="metadata" hidden></video>
+    </div>
+  </dialog>
+
+  <script type="module" src="/js/hub_app.mjs"></script>
+</body>
+</html>
